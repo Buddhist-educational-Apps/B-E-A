@@ -386,7 +386,7 @@ const booksEn = {
   1: { title: "An Approach to the Study of the Abhidhamma Mātikā - Ven. Kaduwela Atulañāṇa, 2023", category: "Abhidhamma", folder: "Abhidhamma" },
   2: { title: "Abhidhamma Cittavīthi Vinicchaya (Analysis of Cognitive Processes) - Ven. Kaduwela Atulañāṇa", category: "Abhidhamma", folder: "Abhidhamma" },
   3: { title: "An Approach to the Study of the Dhātukathā Treatise - Ven. Kaduwela Atulañāṇa, 2023", category: "Abhidhamma", folder: "Abhidhamma" },
-  4: { title: "The Paṭṭhāna Three Groups (Tri-Rāsi) - Ven. Naauyane Ariyadhamma, Ven. Kaduwela Atulañāṇa, 2022", category: "Abhidhamma", folder: "Abhidhamma" },
+  4: { title: "The Paṭṭhāna Three Groups (Tri-Rāsi) - Most Ven. Naauyane Ariyadhamma, Ven. Kaduwela Atulañāṇa, 2022", category: "Abhidhamma", folder: "Abhidhamma" },
   5: { title: "An Approach to the Study of the Paṭṭhāna Treatise - Ven. Kaduwela Atulañāṇa, 2024", category: "Abhidhamma", folder: "Abhidhamma" },
   6: { title: "An Approach to the Study of the Paṭṭhāna Treatise: Pure Numbers and Sarūpārūḷha - Ven. Kaduwela Atulañāṇa, 2023", category: "Abhidhamma", folder: "Abhidhamma" },
   7: { title: "Paṭṭhāna Mahāpakaraṇa Sannaya (Commentary), Vol. 2 - Ven. Kaduwela Atulañāṇa, 2023", category: "Abhidhamma", folder: "Abhidhamma" },
