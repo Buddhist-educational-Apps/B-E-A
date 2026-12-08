@@ -1,0 +1,48 @@
+# B-E-A — AI සංස්කරණ උපදෙස් (Google AI Studio / Gemini / Claude)
+
+මෙම repo එක **static වෙබ් අඩවියකි** (HTML + CSS + vanilla JS). React, TypeScript හෝ build step එකක් නැත.
+AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස්කරණය කරන විට පහත නීති අනුගමනය කරන්න.
+
+## නොකළ යුතු දේ
+- ව්‍යාපෘතිය React / Vite app එකක් බවට **පරිවර්තනය නොකරන්න**. `index.tsx`, `App.tsx`, `src/` වැනි දේ එක් නොකරන්න.
+- `npm run build` script එකක් හෝ `dist/` output එකක් එක් නොකරන්න — Vercel සහ GitHub Pages දෙකම root folder එකම සෘජුවම serve කරයි.
+- Gemini API key එක කිසිම `.html` / `.js` ගොනුවක ලියන්න එපා. Key එක තිබිය යුත්තේ Vercel environment variable `GEMINI_API_KEY` තුළ පමණි.
+- `pdfs/`, `downloads/`, `screenshots/`, `icons/` හි ගොනු මකන්න හෝ නම් වෙනස් නොකරන්න — වෙනත් ඇප් සහ Play Store සබැඳි ඒවා භාවිතා කරයි.
+- `google*.html`, `robots.txt`, `sitemap.xml`, `vercel.json` වෙනස් නොකරන්න.
+
+## ව්‍යුහය
+| ගොනුව | කාර්යය |
+|---|---|
+| `index.html` | මුල් පිටුව (සිංහල) |
+| `en.html` | ඉංග්‍රීසි මුල් පිටුව |
+| `about.html`, `contact.html`, `privacy.html`, `copyright.html` | අමතර පිටු |
+| `data.js` | ඇප් ලැයිස්තුව (`appsData`) — නව ඇපයක් එක් කරන්නේ මෙහි |
+| `i18n.js` | සිංහල / ඉංග්‍රීසි පරිවර්තන |
+| `site.js` | පොදු සැකසුම්, cookie එකඟතාව, Google Analytics |
+| `main.css`, `modern.css`, `modern.js`, `theme.js`, `page.js` | පෙනුම සහ අන්තර්ක්‍රියා |
+| `api/gemini.js` | Gemini proxy (Vercel serverless function) |
+
+## Gemini භාවිතය
+Browser එකේ සිට Gemini අවශ්‍ය නම් සෘජුවම Google API එක call නොකර, `/api/gemini` endpoint එක භාවිතා කරන්න:
+
+```js
+const r = await fetch("/api/gemini", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ prompt })
+});
+const { text, error } = await r.json();
+```
+
+මෙය ක්‍රියා කරන්නේ `buddhistapps.vercel.app` මත පමණි (GitHub Pages මත නොවේ). GitHub Pages මත endpoint එක නොමැති විට UI එක සුමටව සැඟවිය යුතුය.
+
+## ශෛලිය
+- අන්තර්ගතය මූලිකව **සිංහලෙන්**; ඉංග්‍රීසි පෙළ `data-content-en` / `i18n.js` හරහා.
+- "Na Uyane" ලෙස ඉංග්‍රීසි අක්ෂර වින්‍යාසය භාවිතා කරන්න.
+- පවතින CSS variables සහ dark/light theme (`theme.js`) වලට ගැලපෙන ලෙස නව UI සාදන්න.
+
+## Local / AI Studio preview
+```
+npm install
+npm run dev   # http://localhost:3000
+```
