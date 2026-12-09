@@ -1,0 +1,17 @@
+{
+  "name": "buddhist-educational-apps",
+  "private": true,
+  "version": "1.0.0",
+  "description": "for the study of the dhamma — static site (HTML/CSS/JS) + optional Gemini proxy",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "preview": "vite --host 0.0.0.0 --port 3000"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
