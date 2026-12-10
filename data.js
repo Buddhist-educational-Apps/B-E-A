@@ -15,7 +15,7 @@ const appsData = [
     keywords: ["අභිධර්ම", "අභිධර්ම මාතිකා", "ධම්මසංගණී", "matika", "abhidhamma", "dhammasangani"],
     badgeType: "tag-gold",
     description: "අභිධර්ම මාතිකා සහ ධම්මසංගණී විග්‍රහයන් පහසුවෙන් කියවීමට සහ අධ්‍යයනය කිරීමට නිර්මාණය කළ සුවිශේෂී මෘදුකාංගයකි.",
-    icon: BASE_URL + "/icons/matika.png?v=20261210b",
+    icon: BASE_URL + "/icons/matika.png?v=20261210c",
     apkUrl: "https://play.google.com/store/apps/details?id=app.vercel.matika_snowy.twa",
     webUrl: "https://matika-snowy.vercel.app",
     desktopDownloads: [
