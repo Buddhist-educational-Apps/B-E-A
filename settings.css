@@ -69,3 +69,4 @@ html.light .set-dlg .lang-switch button[aria-pressed="true"] { color: #fff; }
   .set-head { padding-left: 18px; }
   .set-body { padding-left: 18px; padding-right: 18px; }
 }
+.set-ai h4 { margin: 20px 0 6px; color: var(--text-bright); font-size: 1rem; line-height: 1.6; }

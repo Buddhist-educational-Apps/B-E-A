@@ -319,6 +319,117 @@ export async function printedToPdf(id, printed) {
 }
 export async function getToc(id) { const ix = await getIdx(id); return (await slice(ix, ...ix.m.toc)) || (await getBook(id)).toc; }
 
+/* ---------- ප්‍රශ්නයකට ගැළපෙන කොටස් (AI එකකට දීමට) ----------
+   සෙවීම (search) මෙන් සියලු වචන එකම පිටුවේ තිබිය යුතු නැත: වචනවල විභක්ති කොටස හැර, සිංහල/සංස්කෘත/පාළි රූප එකට ගෙන,
+   වැදගත් වචන වැඩියෙන් සහ ළඟින් ඇති කොටස් තෝරයි. */
+const SAME = `නිවන නිර්වාණ නිබ්බාන|කර්ම කම්ම|ධර්ම ධම්ම දහම්|ප්‍රත්‍යය පච්චය|සත්‍යය සච්ච|මාර්ග මග්ග|ශ්‍රද්ධා සද්ධා සැදැහැ|ප්‍රඥා පඤ්ඤා නුවණ|ශීල සීල සිල්|ධ්‍යාන ඣාන දැහැන්|භික්ෂු භික්ඛු|භික්ෂුණී භික්ඛුනී මෙහෙණි|තෘෂ්ණා තණ්හා|අවිද්‍යා අවිජ්ජා|සංඥා සඤ්ඤා|විඥාන විඤ්ඤාණ|සංස්කාර සඞ්ඛාර|ස්කන්ධ ඛන්ධ|ප්‍රතීත්‍යසමුත්පාද පටිච්චසමුප්පාද සමුප්පාද|චෛතසික චෙතසික|ක්ලේශ කිලේස කෙලෙස්|කුශල කුසල|පින් පුණ්‍ය පුඤ්ඤ|අකුශල අකුසල|පාප පව්|මෛත්‍රී මෙත්තා මෙත්|උපේක්ෂා උපෙක්ඛා|දාන දන්|අනිත්‍ය අනිච්ච|දුඃඛ දුක්ඛ දුක|අනාත්ම අනත්ත|ශ්‍රාවක සාවක|බෝධිසත්ත්ව බොධිසත්ත බෝසත් බෝසතා|සූත්‍ර සුත්ත|ප්‍රව්‍රජ්‍යා පබ්බජ්ජා පැවිදි මහණ|මව මවු මෑණියන් මෑණි මාතා අම්මා|පියා පියාණන් පීතෘ තාත්තා|මිතුරු මිත්‍ර මිතුරා මිත්ත යහළු|පන්සිල් පංචශීල පඤ්චසීල|උපදි උපන් උප්පත්ති|හැදුන හටගත් හටගැනීම බිහිවූ|බිරිඳ භාර්යා|සිහින ස්වප්න සිහිනය|සුදුසු සුදුසුකම්|බෝධ්‍යංග බොජ්ඣඞ්ග|ආශ්‍රව ආසව|අර්හත් අරහත් රහත්|සෝතාපන්න සෝවාන් සෝතාපත්ති|සකෘදාගාමී සකදාගාමී|ත්‍රිලක්ෂණ තිලක්ඛණ|විදර්ශනා විපස්සනා විදසුන්|සමථ ශමථ|ආනාපානසති ආනාපාන|සම්‍යක් සම්මා|ආර්ය අරිය|අෂ්ටාංගික අට්ඨඞ්ගික|ද්වේෂ දෝස|ප්‍රීති පීති|නිරෝධ නිරුද්ධ|ආනිසංස අනුසස්|වර්ග වග්ග|ප්‍රේත පෙත|දිව්‍ය දිබ්බ|චක්ෂු චක්ඛු|ප්‍රමාද පමාද|අප්‍රමාද අප්පමාද|වීර්ය විරිය|ශාසන සාසන|දුටුගැමුණු දුට්ඨගාමණී|සිවුරු චීවර|ගාථා ගාථ|උපෝසථ පොහොය|දේවදත්ත දෙව්දත්`;
+const ASKSTOP = new Set(("මට මම මගේ අපි අපට අපේ ඔබ ඔබට කරුණාකර ද්ද නැද්ද පුළුවන් පුළුවන්ද හැකි හැකිද හැක්කේ හැක්කේද හැක්කෙ හැක්කෝ යුතු යුතුයි යුතුද යුත්තේ දෙන්න දෙන කියන්න කියනවා කියනවාද කියන්නේ කියන්නෙ කියා කියලා කියලාද කීවේ කීයද ගැන ගැනත් සම්බන්ධයෙන් විදිහ විදිහට විදිය ආකාරය ආකාරයට ආකාර කෙටියෙන් කෙටි සරලව සරල විස්තරයක් විස්තර විස්තරය පැහැදිලි පැහැදිලිව කරලා කරන කරන්න කරන්නේ කරන්නෙ කිරීම කිරීමේ කිරීමට කළ කළේ කල කලේ වෙන වෙනවා වෙන්නේ වෙන්නෙ වන්නේ වන්නෙ වනුයේ වෙනවද වුණේ උනේ වූයේ වීම තියෙන්නේ තියෙන්නෙ තියනවා තිබුණේ ඇත ඇත්තේ ඇත්ද ඇද්ද නැත හේතුව ඇයි ඕන ඕනෙ ඕනෑ ඊළඟට හැටි හැටියට කොයි කොහේද කොතැනද කවුරුන් කවුරුද කා කාටද කාගේද කාගෙන්ද කාට කිනම් කුමන කවරෙක්ද කෙබඳු කෙබඳුද කොපමණද කොච්චර කීදෙනෙක් කීදෙනෙක්ද කෙනෙක් කෙනෙකුට කෙනෙකුගේ කෙනා වරක් වාරයක් වාර වර්ග මොන මොනවාද මොකද අතර වෙනස අනෙක් තවත් පොතේ පොත් පොත පොත්වල පොත්ගුල පොත්ගුලෙන් සඳහන් දැක්වෙන දක්වන්න ලියන්න හදන්න පෙන්වන්න සටහනක් කාරණා කරුණු දෙක තුන හතර පහ දෙකක් තුනක් වහන්සේ හිමි උන්වහන්සේ බව ලෙසින් නිසා විසින් කෙරෙහි පිණිස " +
+  "please tell me give can should does did was were his her their this that with from for on by it you we i be been between difference").split(/\s+/).map(norm));
+const SUFFIX = "ෙනවාද ෙනවා ිනවාද ිනවා නවාද නවා වහන්සෙලාගෙ වහන්සෙගෙ වහන්සෙට වහන්සෙ යන්ගෙන් යන්ගෙ යන්ට යන් ෙකුගෙන් ෙකුගෙ ෙකුට ෙකු ෙක් වරුන්ගෙ වරුන් වලින් වලට වලදි වල යෙහිදි යෙහි යෙදි යෙන් යකින් යකට යකගෙ යක් යට යෙ ය වකින් වකට වක් වෙන් වෙහි වට වෙ ව න්ගෙන් න්ගෙ න්ට හුගෙ හුට ගෙන් ගෙ කින් කට කගෙ ක් ට ෙහි ෙන් ෙ න් ද".split(" ").map(norm).sort((a, b) => b.length - a.length);
+const letters = (s) => s.replace(/[\u0d82\u0d83\u0dca-\u0ddf]/g, "").length;
+/** වචනයේ විභක්ති කොටස හැර ඉතිරිය (norm හැඩයෙන්): "සමාපත්තියට" → "සමාපත්ති" */
+export function stem(w) {
+  for (const s of SUFFIX) if (w.length > s.length && w.endsWith(s)) { const r = w.slice(0, -s.length); if (letters(r) >= 2 && r.length >= 3) return r; }
+  return w;
+}
+let same = null;
+const sameAs = (st) => {
+  if (!same) { same = new Map(); SAME.split("|").forEach((g) => { const a = [...new Set(g.split(" ").map((x) => stem(norm(x))))]; a.forEach((x) => same.set(x, a)); }); }
+  return same.get(st) || [st];
+};
+const BACK = /සූචි|පටුන|ශුද්ධි ?පත්|අධෝලිපි|අක්ෂරාදි|^හැඳින්වීම/;
+
+/** ප්‍රශ්නයට ගැළපෙන කොටස්, හොඳම ඒවා මුලින්. use = පිළිතුරට යොදාගැනීමට යෝග්‍ය යැයි තෝරාගත් */
+export async function ask(question, { book, group, limit = 12, size = 1900 } = {}) {
+  const raw = String(question || "").slice(0, 600), latin = /[a-z]/i.test(raw) && !/[\u0d80-\u0dff]/.test(raw);
+  const q0 = norm(raw), plain = [...new Set(q0.split(" "))].filter((w) => w && !STOP.has(w) && !ASKSTOP.has(w) && !/^\d+$/.test(w));
+  const said = new Set(), terms = [];
+  for (const w of plain) {
+    if (latin) { const s = norm(toSinhala(w)); const v = [[w, 0]]; if (/[\u0d80-\u0dff]/.test(s)) v.push([loose(s), 1]); terms.push({ w, v }); continue; }
+    const st = stem(w); if (letters(st) < 2 && w.length < 3 || said.has(st) || ASKSTOP.has(st) || STOP.has(st)) continue;
+    const v = sameAs(st); v.forEach((x) => said.add(x)); said.add(st); terms.push({ w, st, v: v.map((x) => [x, 0]) });
+  }
+  const empty = { question: raw, terms: [], missing: plain, hits: [] };
+  if (!terms.length) return empty;
+  const ix = await getIndex(), ids = ix.books.filter((b) => (!book || b.id === book) && (!group || inGroup(ix, b, group))).map((b) => b.id);
+  const metas = new Map(ix.books.map((b) => [b.id, b])), sets = await Promise.all(ids.map(getIdx)), base = [];
+  const N = sets.reduce((n, s, i) => ((base[i] = n), n + s.m.pages.length), 0), avg = sets.reduce((a, s) => a + s.m.pages.reduce((x, p) => x + p[6], 0), 0) / (N || 1);
+  const missing = [], P = new Map();
+  terms.forEach((t, k) => {
+    const run = (key, l, own) => sets.forEach((s, i) => s.find(key, !!l, (pg, n, w) => { const id = base[i] + pg, tf = (w + (n - w) * 0.35) * (own ? 1 : 0.8); let a = P.get(id); if (!a) P.set(id, a = { i, n: pg, f: [] }); a.f[k] = (a.f[k] || 0) + tf; }));
+    t.v.forEach(([key, l]) => run(key, l, key === t.st || latin));
+    let df = 0; for (const a of P.values()) if (a.f[k]) df++;
+    if (!df && !latin) {                               // කොහේවත් නැත: වචනයේ අගින් අකුරු අඩු කර බැලීම
+      let s = t.st; const min = Math.max(3, Math.ceil(t.st.length * 0.6));
+      while (!df) { const n = trim1(s); if (n.length < min || letters(n) < 2) break; s = n; run(s, 0, true); for (const a of P.values()) if (a.f[k]) df++; }
+      if (df) t.v = [[s, 0]];
+    }
+    t.idf = df ? Math.log(1 + (N - df + 0.5) / (df + 0.5)) : 0; if (!df) missing.push(t.w);
+  });
+  const all = terms.reduce((a, t) => a + t.idf, 0); if (!all) return empty;
+  const scored = [];
+  for (const a of P.values()) {
+    const s = sets[a.i], g = s.m.pages[a.n], m = metas.get(s.id), head = " " + norm((g[1] || "") + " " + (s.m.ch[g[2]] || "")) + " ", label = " " + norm(g[1] || "") + " "; let v = 0, c = 0;
+    terms.forEach((t, k) => {
+      const tf = a.f[k]; if (!tf) return;
+      c += t.idf; v += t.idf * (tf * 2.2) / (tf + 1.2 * (0.35 + 0.65 * g[6] / avg));
+      const hit = (h) => t.v.some(([x, l]) => (l ? loose(h) : h).includes(" " + x) || (!l && x.length > 4 && h.includes(/^[අආ]/.test(x) ? "ා" + x.slice(1) : x))); /* මාතෘකාවේ සමාස පද ද: චීවරාධිෂ්ඨානය */ if (hit(label)) v += t.idf * 1.1; else if (hit(head)) v += t.idf * 0.4;
+    });
+    v *= 0.35 + 0.65 * (c / all) ** 1.5;
+    if (m.dict && !book) v *= 0.35; if (BACK.test(g[1] || "") || a.n + 1 <= m.offset) v *= 0.4;
+    scored.push({ s, m, n: a.n + 1, v });
+  }
+  scored.sort((a, b) => b.v - a.v);
+  // හොඳම පිටුවල පෙළ කියවා, ප්‍රශ්නයේ වචන ළඟින් ඇති ඡේද තෝරයි
+  const top = scored.slice(0, 70), by = new Map(); top.forEach((h) => { const a = by.get(h.m.id); if (a) a.push(h); else by.set(h.m.id, [h]); });
+  await Promise.all([...by].map(async ([id, hs]) => (await getPages(id, hs.map((h) => h.n))).forEach((pg, j) => { hs[j].pg = pg; })));
+  for (const h of top) {
+    const w = passage(h.pg.t, terms, size); h.t = w.text; h.cover = w.cover / all; h.v *= 0.45 + 0.55 * (w.cover / all) + Math.min(0.5, w.near * 0.25); h.key = new Set(norm(w.text).split(" ").filter((x) => x.length > 4));
+  }
+  top.sort((a, b) => b.v - a.v);
+  const out = [], per = new Map();
+  for (const h of top) {
+    const k = per.get(h.m.id) || 0; if (!book && k >= 3) continue;
+    if (out.some((o) => o.m.id !== h.m.id && [...h.key].filter((x) => o.key.has(x)).length > 0.55 * Math.min(h.key.size, o.key.size))) continue;   // එකම කෘතියේ වෙනත් සංස්කරණයක එම කොටසම
+    per.set(h.m.id, k + 1); out.push(h); if (out.length >= limit) break;
+  }
+  return {
+    question: raw, terms: terms.filter((t) => t.idf).map((t) => t.w), missing, ...(!(out[0] && out[0].cover > 0.5) && { weak: 1 }),
+    hits: out.map((h, i) => ({ book: h.m.id, title: h.m.title, author: h.m.author || "", year: h.m.year || "", page: h.n, printed: h.pg.p, label: h.pg.l || "", chapter: h.pg.c || "", ...(h.m.ocr && { ocr: 1 }), ...(h.m.note && { note: h.m.note }), ...(h.m.source && { source: 1 }), text: h.t, score: Math.round(h.v * 100) / 100, use: i < 8 && h.v >= out[0].v * (i < 6 ? 0.16 : 0.45) }))
+  };
+}
+/** AI එකකට අලවන සම්පූර්ණ පණිවිඩය: ප්‍රශ්නය, උපදෙස්, තෝරාගත් කොටස් සහ ඒවායේ සබැඳි (කොටස් 12කදී අකුරු 28,000ට අඩුයි) */
+export function askMessage(question, hits) {
+  const si = /[\u0d80-\u0dff]/.test(question), rules = [
+    "පහත මූලාශ්‍රවල ඇති කරුණු පමණක් යොදාගන්න. ඔබේ වෙනත් දැනුම හෝ අන්තර්ජාලයේ කරුණු එක් නොකරන්න.",
+    "සෑම කරුණක් අගම එය ගත් මූලාශ්‍රයේ අංකය [1] ලෙස දක්වන්න.",
+    "මූලාශ්‍රවල පිළිතුර නැත්නම් හෝ කොටසක් පමණක් ඇත්නම් ඒ බව පැහැදිලිව කියන්න. අනුමානයෙන් පිළිතුරු නොදෙන්න.",
+    "මූලාශ්‍ර අතර වෙනස්කම් ඇත්නම් ඒවා පොතේ නම සමඟ වෙන වෙනම දක්වන්න.",
+    "උපුටා දක්වන වැකි සහ පාළි වචන මූලාශ්‍රයේ ඇති අකුරෙන්ම තබන්න.",
+    ...(hits.some((h) => h.ocr) ? ["“ස්කෑන් කළ පෙළ” යැයි සඳහන් මූලාශ්‍රවල අකුරු වැරදි තිබිය හැක. අර්ථය සැක සහිත නම් ඒ බව කියන්න."] : []),
+    "අවසානයේ “මූලාශ්‍ර” යටතේ ඔබ යොදාගත් ඒවායේ අංකය, පොත, කොටස හෝ පිටුව, සහ සබැඳිය ලියන්න."];
+  return `පහත ප්‍රශ්නයට, මෙහි දී ඇති මූලාශ්‍ර පමණක් යොදාගෙන ${si ? "සිංහලෙන්" : "ප්‍රශ්නය අසා ඇති භාෂාවෙන්"} පිළිතුරු දෙන්න.\n\nප්‍රශ්නය: ${question}\n\nඋපදෙස්:\n${rules.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\nමූලාශ්‍ර (බෞද්ධ ධර්ම පුස්තකාලයේ පොත්ගුලෙන්):\n\n`
+    + hits.map((h, i) => `[${i + 1}] ${cite(h, { l: h.label, p: h.printed, n: h.page })}${h.chapter ? ` (${h.chapter})` : ""}\n${readUrl({ id: h.book }, h.page)}${h.source ? "\nපෙළ ලබාගත්තේ: " + SRC : ""}${h.note ? "\nසටහන: " + h.note : ""}${h.ocr ? "\nසටහන: ස්කෑන් කළ පෙළ" : ""}\n${h.text}`).join("\n\n") + `\n\nදැන් ඉහත උපදෙස් අනුව මේ ප්‍රශ්නයට පිළිතුරු දෙන්න: ${question}`;
+}
+/* පිටුවක පෙළෙන් ප්‍රශ්නයට වැඩියෙන්ම ගැළපෙන අනුයාත ඡේද (size අකුරු පමණ) */
+function passage(text, terms, size) {
+  let L = String(text).split("\n").map((l) => bare(l).replace(/^## /, "").replace(/^\| ?| ?\|$/g, "").trim()).filter(Boolean);
+  L = L.flatMap((l) => (l.length <= size ? [l] : l.match(new RegExp(`[\\s\\S]{1,${Math.round(size * 0.45)}}(?:[.?!]\\s|\\s|$)`, "g")) || [l]));
+  const H = L.map((l) => { const n = " " + norm(l) + " ", lo = terms.some((t) => t.v.some((x) => x[1])) ? loose(n) : ""; return terms.map((t) => t.v.reduce((a, [x, l2]) => a + Math.min(3, count(l2 ? lo : n, " " + x)[0]), 0)); });
+  const val = (h) => h.reduce((a, c, k) => a + (c ? terms[k].idf * (1 + 0.15 * Math.min(c, 4)) : 0), 0);
+  let best = { v: -1, a: 0, z: 0 };
+  for (let a = 0; a < L.length; a++) {
+    const sum = terms.map(() => 0); let n = 0, single = 0;
+    for (let z = a; z < L.length && (z === a || n + L[z].length <= size); z++) { n += L[z].length + 1; H[z].forEach((c, k) => { sum[k] += c; }); single = Math.max(single, val(H[z])); const v = val(sum) + single * 0.6 - n / size * 0.05; if (v > best.v) best = { v, a, z, sum: [...sum], n }; }
+  }
+  let { a, z, n } = best;                              // ඉඩ ඇති තරමට ඉදිරියටත් පසුපසටත් ඡේද එක් කරයි
+  for (;;) { const f = z + 1 < L.length && n + L[z + 1].length <= size, b = a > 0 && n + L[a - 1].length <= size * 0.75; if (f) n += L[++z].length + 1; else if (b) n += L[--a].length + 1; else break; }
+  const j = terms.map((t) => t.v[0][0]), run = " " + norm(L.slice(a, z + 1).join(" ")) + " ";   // ප්‍රශ්නයේ එක ළඟ ඇති වචන දෙකක් පෙළේත් එක ළඟ ("මහා මායා")
+  const pair = j.reduce((n, x, k) => { if (!k) return n; for (let i = run.indexOf(" " + j[k - 1]); i >= 0; i = run.indexOf(" " + j[k - 1], i + 1)) { const e = run.indexOf(" ", i + 1); if (run.startsWith(x, e + 1)) return n + 1; } return n; }, 0);
+  let near = pair; for (let i = a; i <= z; i++) if (H[i].filter(Boolean).length > 1) near = Math.max(near, pair + H[i].filter(Boolean).length - 1);
+  return { text: (a ? "… " : "") + L.slice(a, z + 1).join("\n") + (z + 1 < L.length ? " …" : ""), cover: (best.sum || []).reduce((x, c, k) => x + (c ? terms[k].idf : 0), 0), near };
+}
+
 /* ---------- ශබ්දකෝෂ: පදය අනුව අරුත ---------- */
 export const DICT = "ශබ්දකෝෂ";
 let heads = null, headsFor = null;

@@ -7,7 +7,10 @@
 (function () {
   "use strict";
   var AI = `
-<p><span data-lang="si">Claude හෝ Antigravity වැනි AI එකකට පහත ලිපිනය එක් කළ විට, එය පොත්ගුලේ පොත්වල සොයා, පොත සහ පිටු අංකය (නැත්නම් සූත්‍රය, ගාථාව හෝ කොටස) සමඟ පිළිතුරු දෙයි; සටහන් ද හදා දෙයි. ගිණුමක් හෝ මුරපදයක් මෙම අඩවියට අවශ්‍ය නැත.</span><span data-lang="en">Add the address below to an AI such as Claude or Antigravity. It then searches the library's books and answers with the book and its page, sutta, verse or section, and can write notes. This site needs no account or password.</span></p>
+<h4><span data-lang="si">සම්බන්ධ නොකර අසන්න</span><span data-lang="en">Ask without connecting</span></h4>
+<p><span data-lang="si">ඕනෑම කෙනෙකුට, දුරකථනයෙන් ද කළ හැක. පොත්ගුලේ <a href="library.html?a">AI එකකින් අසන්න</a> තෝරා ප්‍රශ්නය ලියන්න. ගැළපෙන කොටස් සොයා දෙන අතර, ඒවා Gemini, ChatGPT හෝ Claude වෙත අලවා යැවිය හැක.</span><span data-lang="en">Anyone can do this, on a phone too. Choose <a href="library.html?a">Ask an AI</a> in the library and write your question. It finds the passages for you to paste into Gemini, ChatGPT or Claude.</span></p>
+<h4><span data-lang="si">AI එකට කෙලින්ම සම්බන්ධ කරන්න</span><span data-lang="en">Connect the AI itself</span></h4>
+<p><span data-lang="si">පහත ලිපිනය එක් කළ විට AI එකම පොත්ගුලේ සොයා, පොත සහ පිටුව හෝ කොටස සමඟ පිළිතුරු දෙයි. මෙම අඩවියට ගිණුමක් හෝ මුරපදයක් අවශ්‍ය නැත.</span><span data-lang="en">Add the address below and the AI searches the library itself, and answers with the book and its page or section. This site needs no account or password.</span></p>
     <div class="set-addr"><code>https://buddhistapps.vercel.app/api/mcp</code><button type="button" class="set-b" data-copy="https://buddhistapps.vercel.app/api/mcp"><span data-lang="si">පිටපත් කරන්න</span><span data-lang="en">Copy</span></button></div>
 
     <details id="setClaude">
@@ -24,6 +27,38 @@
         <li>Check that the sign-in method is <b>No sign-in</b> and press <b>Add</b>. If you see <b>Connect</b>, press it too.</li>
         <li>In a new chat, turn on BEA Library under <b>+</b> › <b>Connectors</b> and ask.</li>
       </ol><p class="set-note">A free Claude account can add only one custom connector.</p></div>
+    </details>
+
+    <details>
+      <summary>ChatGPT</summary>
+      <div data-lang="si"><p class="set-note">OpenAI උපදෙස්වල මේ පහසුකම සඳහන් වන්නේ Business, Enterprise හා Edu ගිණුම්වලටයි. පහත <b>Add custom MCP server</b> නොපෙනේ නම්, ඔබේ ගිණුමට මේ පහසුකම නැත; ඉහත “සම්බන්ධ නොකර අසන්න” ක්‍රමය යොදාගන්න.</p><ol>
+        <li>බ්‍රව්සරයෙන් ChatGPT <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> පිටුවට යන්න. ජංගම ඇප් එකෙන් එක් කළ නොහැක.</li>
+        <li><b>+</b> › <b>Add custom MCP server</b> තෝරා, නම <b>BEA Library</b> ලෙස දෙන්න.</li>
+        <li><b>Connection</b> යටතේ Server URL තැනට ඉහත ලිපිනය අලවා, Authentication <b>No authentication</b> තෝරන්න.</li>
+        <li>පෙන්වන අනතුරු ඇඟවීම කියවා <b>I understand and want to continue</b> ලකුණු කර, <b>Create as a plugin</b> සහ <b>Install</b> ඔබන්න.</li>
+        <li>අලුත් chat එකක <b>@</b> ලියා BEA Library තෝරා අසන්න.</li>
+      </ol></div>
+      <div data-lang="en"><p class="set-note">OpenAI's help lists this for Business, Enterprise and Edu accounts. If you do not see <b>Add custom MCP server</b>, your account does not have it; use “Ask without connecting” above.</p><ol>
+        <li>In a browser, open the ChatGPT <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> page. This can't be done in the mobile app.</li>
+        <li>Choose <b>+</b> › <b>Add custom MCP server</b> and name it <b>BEA Library</b>.</li>
+        <li>Under <b>Connection</b>, paste the address above as the Server URL and set Authentication to <b>No authentication</b>.</li>
+        <li>Read the warning, tick <b>I understand and want to continue</b>, then press <b>Create as a plugin</b> and <b>Install</b>.</li>
+        <li>In a new chat, type <b>@</b>, choose BEA Library and ask.</li>
+      </ol></div>
+    </details>
+
+    <details>
+      <summary>Gemini</summary>
+      <div data-lang="si"><p class="set-note">Google මෙය දෙන්නේ ඇමෙරිකාවේ සිටින, වයස 18ට වැඩි අයගේ පෞද්ගලික ගිණුම්වලට පමණයි; භාෂාව ඉංග්‍රීසි විය යුතුයි. ශ්‍රී ලංකාවේ සිට Gemini භාවිත කරන්නේ නම් ඉහත “සම්බන්ධ නොකර අසන්න” ක්‍රමය යොදාගන්න.</p><ol>
+        <li>පරිගණකයේ <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a> විවෘත කර <b>Settings</b> › <b>Connected Apps</b> වෙත යන්න.</li>
+        <li><b>Custom apps</b> යටතේ ඉහත ලිපිනය අලවා <b>Next</b> ඔබන්න.</li>
+        <li>chat එකේ <b>@</b> ලියා එය තෝරා අසන්න.</li>
+      </ol></div>
+      <div data-lang="en"><p class="set-note">Google offers this only to people over 18 in the United States with a personal account, in English. Elsewhere, use “Ask without connecting” above.</p><ol>
+        <li>On a computer, open <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini</a> and go to <b>Settings</b> › <b>Connected Apps</b>.</li>
+        <li>Under <b>Custom apps</b>, paste the address above and press <b>Next</b>.</li>
+        <li>In the chat, type <b>@</b>, choose it and ask.</li>
+      </ol></div>
     </details>
 
     <details>
@@ -68,7 +103,7 @@ In mcp_config.json add only "bea-library": { "serverUrl": "https://buddhistapps.
         <div class="lang-switch" role="group" aria-labelledby="setL"><button type="button" data-set-lang="si" lang="si">සිංහල</button><button type="button" data-set-lang="en" lang="en">English</button></div></div>
       <label class="set-row"><span><span data-lang="si">අඳුරු තිරය</span><span data-lang="en">Dark screen</span></span>
         <input type="checkbox" role="switch" id="setDark"></label>
-      <section class="set-ai" id="setAi" aria-labelledby="setAiT"><h3 id="setAiT"><span data-lang="si">AI එකකට සම්බන්ධ කිරීම</span><span data-lang="en">Connect an AI</span></h3>${AI}</section>
+      <section class="set-ai" id="setAi" aria-labelledby="setAiT"><h3 id="setAiT"><span data-lang="si">AI එකකින් ඇසීම</span><span data-lang="en">Asking an AI</span></h3>${AI}</section>
     </div></div>`;
   document.body.appendChild(dlg);
 
