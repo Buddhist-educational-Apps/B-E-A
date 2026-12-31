@@ -9,8 +9,8 @@ import { SITE, cite, getIndex, getMeta, getToc, lookup, pageLabel, pdfUrl, print
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX = 24000;                                   // පිළිතුරක උපරිම අකුරු ගණන
-const BOOK_IDS = ["matika", "cittaveeti", "dhatukata", "patthanathree", "patthanaa", "patthanas", "patthanamps", "abhidharmaya", "kaccayana-viggaha", "sandehavighatani", "tatvadipika", "balavatara-puccha", "kaccayana-shadakara", "saddasaratthajalini", "nipataratanakara", "pada-sambandhaya", "abhidhana-suci", "abhidhana-vocabulary", "dhatvattha", "dhatupatha", "amara-sabdavali", "padyavabodhini"];
-const GROUPS = ["අභිධර්ම", "පාළි ව්‍යාකරණ", "ශබ්දකෝෂ", "පාළි සාහිත්‍ය"];
+// පොත් සහ කාණ්ඩ books-data/index.json වෙතින්: අලුත් පොතක් එක් කළ විට මෙහි වෙනසක් අවශ්‍ය නැත
+const BOOKS = (await getIndex()).books, BOOK_IDS = BOOKS.map((b) => b.id), GROUPS = [...new Set(BOOKS.map((b) => b.category))];
 
 const ro = (title) => ({ title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 const str = (description, maxLength = 300) => ({ type: "string", description, maxLength });

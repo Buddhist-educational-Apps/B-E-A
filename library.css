@@ -2,6 +2,7 @@
    library.css — පොත්ගුල පිටුව (library.html). වර්ණ සියල්ල modern.css හි tokens වලින්.
    ============================================================ */
 .lib [hidden] { display: none !important; }
+#crumbMore { display: contents; }
 .lib .page-head { margin-bottom: 26px; padding-bottom: 22px; }
 .lib-h { font-family: var(--font-display); color: var(--text-bright); font-size: 1.35rem; line-height: 1.6; margin: 34px 0 14px; }
 
@@ -49,7 +50,12 @@ html.light .lib-go { color: #fff; }
 
 /* පොත් ලැයිස්තුව */
 .lib-list { margin: 0; padding: 0; list-style: none; }
-.lib-list a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 9px 6px; border-bottom: 1px solid var(--border-color); color: var(--text-main); text-decoration: none; transition: background .2s; }
+.lib-h small { margin-left: 6px; color: var(--text-dim); font: 500 .9rem/1.6 var(--font-ui); }
+.lib-list a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 9px 6px; border-bottom: 1px solid var(--border-color); color: var(--text-main); text-decoration: none; transition: background .2s; }
+.lib-list a > span { flex: 1; min-width: 0; }
+.lib-list svg { flex-shrink: 0; color: var(--text-dim); }
+.lib-list .ic-f { width: 28px; height: 28px; margin: 0 -2px; color: var(--accent-gold); }
+.lib-list .row-f { min-height: 58px; }
 .lib-list a::after { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin-right: 4px; border: solid var(--text-dim); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .lib-list a:hover { background: var(--bg-hover); }
 .lib-list a:hover::after { border-color: var(--accent-gold); }
@@ -100,9 +106,7 @@ html.light .lib-go { color: #fff; }
 }
 @media print { .lib-search, .lib-bar, .lib .crumbs { display: none; } }
 
-/* කාණ්ඩ, ශබ්දකෝෂ අරුත්, සංස්කාරක සටහන් */
-.lib-grp { margin: 26px 0 4px; font-size: 1.12rem; color: var(--accent-gold); }
-.lib-grp small { color: var(--text-dim); font-weight: 500; }
+/* ශබ්දකෝෂ අරුත්, සංස්කාරක සටහන් */
 .lib-tag { color: var(--accent-gold) !important; font-size: .85rem; }
 .lib-dict { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); border-radius: 12px; }
 .lib-dict h2 { margin: 0 0 8px; font-size: 1rem; }

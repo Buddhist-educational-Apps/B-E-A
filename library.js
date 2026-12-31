@@ -2,9 +2,9 @@
    library.js — පොත්ගුල පිටුව: සෙවීම, ප්‍රතිඵල, පිටු කියවීම, පටුන
    buddhistapps.vercel.app මත /api/library භාවිත කරයි (දුරකථනයට වේගවත්).
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
-   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය
+   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය
    ============================================================ */
-import * as Core from "./library-core.js?v=2";
+import * as Core from "./library-core.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -38,11 +38,11 @@ const getPage = (b, p) => api({ b, p }, async () => { const r = await Core.readP
 const getToc = (b) => api({ b, toc: 1 }, async () => ({ toc: await Core.getToc(b) }));
 
 /* ---------- තත්ත්වය ---------- */
-let BOOKS = [], seq = 0, last = null, drawn = null;
-const state = () => { const u = new URLSearchParams(location.search); return { q: (u.get("q") || "").trim(), b: u.get("b") || "", p: parseInt(u.get("p"), 10) || 0, toc: u.has("toc"), g: u.get("g") || "" }; };
+let BOOKS = [], FOLDERS = [], IX = null, seq = 0, last = null, drawn = null;
+const state = () => { const u = new URLSearchParams(location.search); return { q: (u.get("q") || "").trim(), b: u.get("b") || "", p: parseInt(u.get("p"), 10) || 0, toc: u.has("toc"), g: u.get("g") || "", f: u.get("f") || "" }; };
 function href(s) {
   const u = new URLSearchParams();
-  if (s.b) u.set("b", s.b); if (s.g) u.set("g", s.g); if (s.p) u.set("p", s.p); if (s.toc) u.set("toc", 1); if (s.q) u.set("q", s.q);
+  if (s.b) u.set("b", s.b); if (s.g) u.set("g", s.g); if (s.f) u.set("f", s.f); if (s.p) u.set("p", s.p); if (s.toc) u.set("toc", 1); if (s.q) u.set("q", s.q);
   return location.pathname + (u.size || [...u].length ? "?" + u : "");
 }
 // ආපසු (back) ගිය විට පිටුවේ සිටි තැනම පෙන්වීමට, එක් එක් පියවරේ scroll තැන history හි තබාගනී
@@ -73,17 +73,33 @@ function textHtml(t, r) {
 }
 const label = (p, n, l) => (l ? esc(l) + (p ? L(`, පිටුව ${p}`, `, page ${p}`) : "") : p ? L(`පිටුව ${p}`, `Page ${p}`) + ` (PDF ${n})` : L(`PDF පිටුව ${n}`, `PDF page ${n}`));
 const size = (b) => (b.pdf ? L(`පිටු ${num(b.pages)}`, `${num(b.pages)} pages`) : L(`කොටස් ${num(b.pages)}`, `${num(b.pages)} sections`));
-const GROUP_EN = { "අභිධර්ම": "Abhidhamma", "පාළි ව්‍යාකරණ": "Pāli grammar", "ශබ්දකෝෂ": "Dictionaries", "පාළි සාහිත්‍ය": "Pāli literature" };
 const NOTE_EN = { "සංස්කරණය කර අවසන් නැත": "Editing of this text is not finished" };
-const groups = () => [...new Set(BOOKS.map((b) => b.category))].map((g) => [g, L(g, GROUP_EN[g] || g), BOOKS.filter((b) => b.category === g)]);
+/* ෆෝල්ඩර: books-data/index.json හි folders. පොත් නැති ෆෝල්ඩර නොපෙන්වයි; පොතක් දැමූ විට ඉබේම පෙනේ. */
+const az = new Intl.Collator("si"), folder = (id) => FOLDERS.find((f) => f.id === id);
+const fname = (f) => L(f.name, f.en || f.name), byName = (k) => (a, b) => az.compare(a[k], b[k]);
+const inside = (id) => BOOKS.filter((b) => Core.inGroup(IX, b, id));                       // ඇතුළත ෆෝල්ඩරවල පොත් ද සමඟ
+const subs = (id) => FOLDERS.filter((f) => (f.parent || "") === id && inside(f.id).length).sort(byName("name"));
+const direct = (id) => BOOKS.filter((b) => (folder(b.folder) ? b.folder : "") === id).sort(byName("title"));
+const path = (id) => { const p = []; for (let f = folder(id); f && p.length < 9; f = folder(f.parent)) p.unshift(f); return p; };
+const nBooks = (n) => L(`පොත් ${num(n)}`, `${num(n)} ${n === 1 ? "book" : "books"}`);
 const book = (id) => BOOKS.find((b) => b.id === id);
 const pdf = (b, n) => Core.pdfUrl(b, n, ".").replace("./", "");
 
 /* ---------- දර්ශන ---------- */
 const meta = (b) => [b.author, b.year].filter(Boolean).map(esc).join(" · ");
 const noteText = (b) => (b.note ? esc(L(b.note, NOTE_EN[b.note] || b.note)) : "");
-function home() {
-  $("libBooks").innerHTML = groups().map(([, name, list]) => `<h3 class="lib-grp">${esc(name)} <small>${list.length}</small></h3><ul class="lib-list">` + list.map((b) => `<li><a data-go href="${href({ b: b.id })}"><span><strong lang="si">${esc(b.title)}</strong>${meta(b) ? `<small>${meta(b)}</small>` : ""}${b.note ? `<small class="lib-tag">${noteText(b)}</small>` : ""}</span></a></li>`).join("") + "</ul>").join("");
+const svg = (d, c) => `<svg class="${c}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  folder: svg('<path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2.1 2.3h8.3A1.5 1.5 0 0 1 21 8.8v8.7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>', "ic-f"),
+  pdf: svg('<rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor">PDF</text>', "ic-b"),
+  text: svg('<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 6.6C10 5.2 7 4.9 3.5 5.2v13c3.5-.3 6.5 0 8.5 1.4 2-1.4 5-1.7 8.5-1.4v-13C17 4.9 14 5.2 12 6.6zm0 0v13"/>', "ic-b")
+};
+/** ෆෝල්ඩරයක ඇති දේ: මුලින් ෆෝල්ඩර, ඊළඟට පොත්; අකාරාදි පිළිවෙළට ("" = මුල) */
+function list(id) {
+  const f = folder(id), n = f ? inside(id).length : BOOKS.length;
+  $("libBooks").innerHTML = `<h${f ? 1 : 2} class="lib-h" id="booksT">${f ? esc(fname(f)) : L("ෆෝල්ඩර", "Folders")} <small>${nBooks(n)}</small></h${f ? 1 : 2}><ul class="lib-list">`
+    + subs(id).map((x) => `<li><a class="row-f" data-go href="${href({ f: x.id })}">${ICON.folder}<span><strong>${esc(fname(x))}</strong><small>${nBooks(inside(x.id).length)}</small></span></a></li>`).join("")
+    + direct(id).map((b) => `<li><a data-go href="${href({ b: b.id })}">${b.pdf ? ICON.pdf : ICON.text}<span><strong lang="si">${esc(b.title)}</strong>${meta(b) ? `<small>${meta(b)}</small>` : ""}${b.note ? `<small class="lib-tag">${noteText(b)}</small>` : ""}</span></a></li>`).join("") + "</ul>";
 }
 // එක පොතක් පිළිබඳ සියල්ල: කියවීම, පටුන, PDF, මේ පොත තුළ සෙවීම, මූලාශ්‍රය
 function about(b) {
@@ -144,20 +160,24 @@ async function contents(s, my) {
 }
 
 async function render(move) {
-  const my = ++seq, s = state(), b = book(s.b); drawn = location.search;
+  const my = ++seq, s = state(), b = book(s.b), f = folder(s.f); drawn = location.search;
   if (s.b && !b) s.b = "";
   $("libQ").placeholder = L("සොයන්න: හේතු ප්‍රත්‍යය, තදාරම්මණ, hetupaccayo", "Search: hetupaccayo, tadārammaṇa, හේතු ප්‍රත්‍යය");
   $("libQ").setAttribute("aria-label", L("පොත් තුළ සොයන්න", "Search inside the books"));
   $("libGo").textContent = L("සොයන්න", "Search");
   $("libBook").setAttribute("aria-label", L("පොත", "Book"));
-  $("libBook").innerHTML = `<option value="">${L("සියලු පොත්", "All books")}</option>` + groups().map(([g, name, list]) => `<optgroup label="${esc(name)}">${list.length > 1 ? `<option value="g:${esc(g)}">${esc(name)}: ${L("සියල්ල", "all")}</option>` : ""}${list.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
+  // තේරීම: සියලු පොත්, ෆෝල්ඩර; (පොතක් තුළ සොයන විට ඒ පොතත්). පොතක් තුළ සෙවීම පොතේ පිටුවෙන්.
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`, tree = (id, d) => subs(id).map((x) => opt("g:" + x.id, "\u2003".repeat(d) + fname(x)) + tree(x.id, d + 1)).join("");
+  $("libBook").innerHTML = opt("", L("සියලු පොත්", "All books")) + (b ? opt(b.id, b.title) : "") + (s.g && !folder(s.g) ? opt("g:" + s.g, s.g) : "") + tree("", 0);
   const one = b && !s.p && !s.toc && !s.q;               // පොතේ පිටුව: ඉහළ සෙවුම සියලු පොත් සඳහා
   $("libBook").value = (!one && s.b) || (s.g && "g:" + s.g) || ""; $("libQ").value = s.q;
   $("libLede").textContent = L(`පොත් ${BOOKS.length}ක් තුළ සිංහලෙන් හෝ පාළියෙන් සොයන්න, කියවන්න, AI එකකින් අසන්න.`, `Search ${BOOKS.length} books in Sinhala or Pāli, read them, or ask them through an AI.`);
   const isHome = !s.q && !s.b;
-  $("libHome").hidden = !isHome; $("libHead").hidden = !isHome;
-  $("crumbMore").innerHTML = b ? `<span class="sep">/</span> ${one ? `<span aria-current="page">${esc(b.title)}</span>` : `<a data-go href="${href({ b: b.id })}">${esc(b.title)}</a>`}` : "";
-  home(); if (isHome) $("libView").innerHTML = "";
+  $("libHome").hidden = !isHome; $("libHead").hidden = !isHome || !!f;
+  const up = path(b ? b.folder : f ? f.id : "");       // මාර්ගය: පොත්ගුල / ෆෝල්ඩරය / … / පොත
+  $("crumbMore").innerHTML = [...up.map((x) => [fname(x), x === f && !b ? "" : href({ f: x.id })]), ...(b ? [[b.title, one ? "" : href({ b: b.id })]] : [])]
+    .map(([t, h]) => `<span class="sep">/</span>${h ? `<a data-go href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}`).join("");
+  if (isHome) { list(f ? f.id : ""); $("libView").innerHTML = ""; }
   if (move) { restoring = false; window.scrollTo({ top: 0, behavior: "instant" }); }
   try {
     if (b && s.p) await reader(s, my);
@@ -171,7 +191,7 @@ async function render(move) {
 }
 
 /* ---------- සිදුවීම් ---------- */
-$("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("libQ").value.trim(), b = $("libBook").value; $("libQ").blur(); const f = isG(b) ? { g: b.slice(2) } : { b }; if (q) go({ q, ...f }); else if (b && !f.g) go({ b }); else go({}); });
+$("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("libQ").value.trim(), b = $("libBook").value; $("libQ").blur(); const f = isG(b) ? { g: b.slice(2) } : { b }; if (q) go({ q, ...f }); else if (b) go(f.g ? { f: folder(f.g) ? f.g : "" } : { b }); else go({}); });
 document.addEventListener("click", async (e) => {
   const a = e.target.closest("a[data-go], #crumbLib");
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); visit(a.id === "crumbLib" ? location.pathname : a.getAttribute("href")); return; }
@@ -195,5 +215,5 @@ window.addEventListener("popstate", (e) => {
 });
 document.addEventListener("languagechange", () => render(false));
 
-Core.getIndex().then((i) => { BOOKS = i.books; return back(history.state && history.state.y); })
+Core.getIndex().then((i) => { IX = i; BOOKS = i.books; FOLDERS = i.folders || []; return back(history.state && history.state.y); })
   .catch((e) => { console.error(e); $("libView").innerHTML = '<p class="lib-msg" role="alert">පොත් ලැයිස්තුව පූරණය කළ නොහැකි විය.</p>'; });

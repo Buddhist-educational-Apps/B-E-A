@@ -1,6 +1,6 @@
 /* ============================================================
    api/library.js — library.html සඳහා සෙවීම සහ පිටු කියවීම
-   GET /api/library?q=හේතු ප්‍රත්‍යය[&b=matika | &g=කාණ්ඩය][&o=20]   සෙවීම
+   GET /api/library?q=හේතු ප්‍රත්‍යය[&b=matika | &g=කාණ්ඩය හෝ ෆෝල්ඩරය][&o=20]   සෙවීම
    GET /api/library?w=ධම්ම                                ශබ්දකෝෂ අරුත
    GET /api/library?b=matika&p=60                        පිටුවක්
    GET /api/library?b=matika&toc=1                       පටුන

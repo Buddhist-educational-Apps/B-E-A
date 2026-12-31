@@ -22,6 +22,19 @@ AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස�
 | `main.css`, `modern.css`, `modern.js`, `theme.js`, `page.js` | පෙනුම සහ අන්තර්ක්‍රියා |
 | `api/gemini.js` | Gemini proxy (Vercel serverless function) |
 
+## පොත්ගුල (`library.html`)
+| ගොනුව | කාර්යය |
+|---|---|
+| `library.html`, `library.css`, `library.js` | පොත්ගුල පිටුව |
+| `library-core.js` | සෙවීම සහ කියවීම (පිටුව, `api/library.js`, `api/mcp.js` තුනම භාවිත කරයි) |
+| `books-data/index.json` | `folders`: ෆෝල්ඩර · `books`: පොත් ලැයිස්තුව |
+| `books-data/<id>.json` | පොතක පෙළ සහ පටුන |
+| `settings.js`, `settings.css` | හෙඩර් එකේ "සැකසුම්" (සියලු පිටු) |
+
+**පොතක් එක් කිරීම:** `books-data/<id>.json` එක් කර, `index.json` හි `books` තුළ පේළියක් (`folder` = ෆෝල්ඩරයේ `id`) සහ `api/_books.js` හි පේළියක් එක් කරන්න. AI ලිපිනයේ පොත් ලැයිස්තුව ඉබේම අලුත් වේ.
+
+**ෆෝල්ඩරයක් එක් කිරීම:** `index.json` හි `folders` තුළට `{"id", "name", "en", "parent"}` පේළියක් එක් කරන්න (`parent` = එය ඇතුළත් වන ෆෝල්ඩරයේ `id`; මුල් මට්ටමේ නම් අත්හරින්න). පොත් නැති ෆෝල්ඩර පිටුවේ නොපෙනේ.
+
 ## Gemini භාවිතය
 Browser එකේ සිට Gemini අවශ්‍ය නම් සෘජුවම Google API එක call නොකර, `/api/gemini` endpoint එක භාවිතා කරන්න:
 

@@ -1,5 +1,35 @@
 {
  "updated": "2026-12-31",
+ "folders": [
+  {"id": "abhidharma", "name": "අභිධර්ම", "en": "Abhidhamma"},
+  {"id": "tika", "name": "ටීකා", "en": "Ṭīkā (sub-commentaries)"},
+  {"id": "suci", "name": "ත්‍රිපිටක සූචි හා ශබ්දකෝෂ", "en": "Tipiṭaka indexes and dictionaries"},
+  {"id": "daham-pasal", "name": "දහම් පාසල් හා පිරිවෙන්", "en": "Dhamma schools and pirivenas"},
+  {"id": "deshiya", "name": "දේශීය ශාස්ත්‍ර", "en": "Traditional sciences"},
+  {"id": "dharma", "name": "ධර්ම ග්‍රන්ථ", "en": "Dhamma books"},
+  {"id": "pali-atthakatha", "name": "පාලි අට්ඨකථා", "en": "Pāli commentaries"},
+  {"id": "pali-igenuma", "name": "පාලි ඉගෙනුම", "en": "Learning Pāli"},
+  {"id": "pali", "name": "පාලි භාෂාව", "en": "Pāli language"},
+  {"id": "pintura", "name": "පින්තූර වගු සටහන්", "en": "Pictures, tables and charts"},
+  {"id": "budu-sirita", "name": "බුදු සිරිත හා ජාතක", "en": "Life of the Buddha and Jātaka"},
+  {"id": "bjt", "name": "බුද්ධ ජයන්ති ත්‍රිපිටකය", "en": "Buddha Jayanti Tipiṭaka"},
+  {"id": "bhavana", "name": "භාවනා කමටහන්", "en": "Meditation"},
+  {"id": "vinaya", "name": "භික්ෂු විනය", "en": "Bhikkhu Vinaya"},
+  {"id": "software", "name": "මෘදුකාංග", "en": "Software"},
+  {"id": "rerukane", "name": "රේරුකානේ චන්ද්‍රවිමල හිමි", "en": "Ven. Rerukane Chandavimala"},
+  {"id": "vamsa", "name": "වංශකථා හා ඉතිහාසය", "en": "Chronicles and history"},
+  {"id": "other", "name": "වෙනත්", "en": "Other"},
+  {"id": "tipitaka-other", "name": "වෙනත් ත්‍රිපිටක", "en": "Other Tipiṭaka editions"},
+  {"id": "sanskrit", "name": "සංස්කෘත", "en": "Sanskrit"},
+  {"id": "sinhala-atthakatha", "name": "සිංහල අට්ඨකථා", "en": "Sinhala commentaries"},
+  {"id": "sinhala", "name": "සිංහල භාෂාව", "en": "Sinhala language"},
+  {"id": "sinhala-sahitya", "name": "සිංහල සාහිත්‍යය", "en": "Sinhala literature"},
+  {"id": "sutta", "name": "සූත්‍ර", "en": "Suttas"},
+  {"id": "kaccayana", "name": "කච්චායන හා රූපසිද්ධි", "en": "Kaccāyana and Rūpasiddhi", "parent": "pali"},
+  {"id": "pali-kavya", "name": "පාලි කාව්‍ය", "en": "Pāli poetry", "parent": "pali"},
+  {"id": "balavatara", "name": "බාලාවතාර", "en": "Bālāvatāra", "parent": "pali"},
+  {"id": "sanskrit-vyakarana", "name": "ව්‍යාකරණ හා ශබ්දකෝෂ", "en": "Grammar and dictionaries", "parent": "sanskrit"}
+ ],
  "books": [
   {
    "id": "matika",
@@ -8,6 +38,7 @@
    "year": "2023",
    "pdf": "pdfs/Abhidhamma-matika.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 427,
    "offset": 43
   },
@@ -18,6 +49,7 @@
    "year": "2026",
    "pdf": "pdfs/Abhidhamma-cittaveeti.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 122,
    "offset": 17
   },
@@ -28,6 +60,7 @@
    "year": "2023",
    "pdf": "pdfs/Abhidhamma-dhatukata.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 246,
    "offset": 25
   },
@@ -38,6 +71,7 @@
    "year": "2022",
    "pdf": "pdfs/Abhidhamma-patthanathree.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 166,
    "offset": 29
   },
@@ -48,6 +82,7 @@
    "year": "2024",
    "pdf": "pdfs/Abhidhamma-patthanaa.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 1062,
    "offset": 83
   },
@@ -58,6 +93,7 @@
    "year": "2023",
    "pdf": "pdfs/Abhidhamma-patthanas.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 188,
    "offset": 25
   },
@@ -68,6 +104,7 @@
    "year": "2023",
    "pdf": "pdfs/Abhidhamma-patthanamps.pdf",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "pages": 428,
    "offset": 37
   },
@@ -77,6 +114,7 @@
    "author": "වාගීශ්වර පඬිතුමා, ආචාර්ය උහන්ඕවිට සාසනතිලක හිමි (සම්පාදක)",
    "year": "1946",
    "category": "අභිධර්ම",
+   "folder": "abhidharma",
    "unit": "section",
    "pages": 74,
    "offset": 0,
@@ -88,6 +126,7 @@
    "author": "",
    "year": "",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "kaccayana",
    "unit": "section",
    "pages": 1048,
    "offset": 0,
@@ -99,6 +138,7 @@
    "author": "චොළිය බුද්ධප්‍රිය මහාස්ථවිර (මූලය)",
    "year": "1936",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "kaccayana",
    "unit": "section",
    "pages": 419,
    "offset": 0
@@ -109,6 +149,7 @@
    "author": "යගිරල පඤ්ඤානන්ද නාහිමි",
    "year": "1928",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "balavatara",
    "unit": "section",
    "pages": 520,
    "offset": 0
@@ -119,6 +160,7 @@
    "author": "කරගම්පිටියේ ජොතිරතන හිමි",
    "year": "1915",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "balavatara",
    "unit": "section",
    "pages": 248,
    "offset": 0
@@ -129,6 +171,7 @@
    "author": "නෑබොඩ සීලවිමල හිමි සහ උරුගල ඤාණිස්සර හිමි",
    "year": "1928",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "kaccayana",
    "unit": "section",
    "pages": 58,
    "offset": 0
@@ -139,6 +182,7 @@
    "author": "නාගිත හිමි (මූලය)",
    "year": "",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "pali",
    "unit": "section",
    "pages": 107,
    "offset": 0
@@ -149,6 +193,7 @@
    "author": "පරියත්තිවිසාරදාචරිය ගුණානන්ද හිමි",
    "year": "1931",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "pali",
    "unit": "section",
    "pages": 208,
    "offset": 0,
@@ -160,6 +205,7 @@
    "author": "",
    "year": "",
    "category": "පාළි ව්‍යාකරණ",
+   "folder": "pali",
    "unit": "section",
    "pages": 17,
    "offset": 0
@@ -170,6 +216,7 @@
    "author": "වස්කඩුවේ සුභූති මහානායක හිමි",
    "year": "1893",
    "category": "ශබ්දකෝෂ",
+   "folder": "pali",
    "unit": "section",
    "pages": 419,
    "offset": 0,
@@ -181,6 +228,7 @@
    "author": "වස්කඩුවේ සුභූති මහානායක හිමි",
    "year": "1893",
    "category": "ශබ්දකෝෂ",
+   "folder": "pali",
    "unit": "section",
    "pages": 245,
    "offset": 0,
@@ -192,6 +240,7 @@
    "author": "කුළුපණ වජිරඤාණ හිමි",
    "year": "1927",
    "category": "ශබ්දකෝෂ",
+   "folder": "pali",
    "unit": "section",
    "pages": 257,
    "offset": 0,
@@ -203,6 +252,7 @@
    "author": "Andersen සහ Smith සංස්කරණය ඇසුරින්",
    "year": "1921",
    "category": "ශබ්දකෝෂ",
+   "folder": "pali",
    "unit": "section",
    "pages": 125,
    "offset": 0,
@@ -214,6 +264,7 @@
    "author": "ඩබ්ලිව්. ජේමිස් ප්‍රනාන්දු",
    "year": "1922",
    "category": "ශබ්දකෝෂ",
+   "folder": "sanskrit-vyakarana",
    "unit": "section",
    "pages": 335,
    "offset": 0,
@@ -225,6 +276,7 @@
    "author": "රැකඩහේණේ චන්දජෝති හිමි",
    "year": "1941",
    "category": "පාළි සාහිත්‍ය",
+   "folder": "pali-kavya",
    "unit": "section",
    "pages": 120,
    "offset": 0

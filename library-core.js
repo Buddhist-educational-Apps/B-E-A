@@ -21,6 +21,12 @@ export function getIndex() {
 export async function getMeta(id) {
   return (await getIndex()).books.find((b) => b.id === id) || null;
 }
+/** g = විෂය කාණ්ඩයක් (category) හෝ ෆෝල්ඩරයක id එකක් (folders); ෆෝල්ඩරයකට එහි ඇතුළත ෆෝල්ඩරත් අයත් වේ */
+export function inGroup(ix, b, g) {
+  if (b.category === g) return true;
+  for (let f = b.folder, n = 0; f && n < 9; n++) { if (f === g) return true; f = ((ix.folders || []).find((x) => x.id === f) || {}).parent; }
+  return false;
+}
 export function getBook(id) {
   if (!books.has(id)) {
     books.set(id, load(id + ".json").catch((e) => { books.delete(id); throw e; }));
@@ -119,7 +125,7 @@ export async function search(query, { book, group, limit = 10, offset = 0 } = {}
   const empty = { query: raw, total: 0, full: 0, partial: false, terms: [], keys: [], missing: words, hits: [] };
   if (!words.length || (words.length === 1 && words[0].length < 2)) return empty;
 
-  const ids = (await getIndex()).books.filter((b) => (!book || b.id === book) && (!group || b.category === group)).map((b) => b.id);
+  const ix = await getIndex(), ids = ix.books.filter((b) => (!book || b.id === book) && (!group || inGroup(ix, b, group))).map((b) => b.id);
   const sets = await Promise.all(ids.map(prep));
   const pages = sets.flatMap((s) => s.P.map((x) => ({ x, m: s.meta })));
   const avg = pages.reduce((a, p) => a + p.x.len, 0) / (pages.length || 1);
