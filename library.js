@@ -4,7 +4,7 @@
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
    ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය · library?a=ප්‍රශ්නය[&b= | &g=] (AI එකකින් අසන්න)
    ============================================================ */
-import * as Core from "./library-core.js?v=5";
+import * as Core from "./library-core.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
