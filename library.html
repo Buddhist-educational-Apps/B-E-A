@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-title-en="Library: search inside the books | Buddhist Dhamma Library">පොත්ගුල: පොත් තුළ සොයන්න | බෞද්ධ ධර්ම පුස්තකාලය</title>
+  <meta name="description" content="අභිධර්ම, පාළි ව්‍යාකරණ සහ ශබ්දකෝෂ පොත් තුළ සිංහලෙන් හෝ පාළියෙන් සොයන්න, පිටුවෙන් පිටුව කියවන්න, Claude වැනි AI එකකින් මූලාශ්‍ර සමඟ අසන්න." data-content-en="Search inside books on Abhidhamma, Pāli grammar and dictionaries in Sinhala or Pāli, read them, and ask them through an AI with sources.">
+  <link rel="canonical" href="https://buddhistapps.vercel.app/library">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3a0816">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=20261209b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="main.css?v=43">
+  <link rel="stylesheet" href="modern.css?v=31">
+  <link rel="stylesheet" href="library.css?v=2">
+  <script>
+    (function() {
+      try {
+        const saved = localStorage.getItem('buddhist_apps_theme') || 'dark';
+        document.documentElement.classList.toggle('light', saved === 'light');
+        document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <script src="i18n.js?v=10"></script>
+  <script src="site.js?v=6"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="මුල් පිටුව" data-i18n-aria="nav.home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"/>
+          </svg>
+        </span>
+        <span class="brand-name" data-i18n="brand">පුස්තකාලය</span>
+      </a>
+      <nav class="site-nav" aria-label="ප්‍රධාන සබැඳි" data-i18n-aria="nav.aria">
+        <a href="index.html" data-i18n="nav.home">මුල් පිටුව</a>
+        <a href="library.html" aria-current="page" data-i18n="nav.library">පොත්ගුල</a>
+        <a href="about.html" data-i18n="nav.about">අප ගැන</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="භාෂාව / Language" data-i18n-aria="lang.aria">
+        <button type="button" data-set-lang="si" aria-pressed="true" title="සිංහල">සිං</button>
+        <button type="button" data-set-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
+      <button class="theme-toggle" onclick="toggleTheme()" title="තේමාව මාරු කරන්න" aria-label="තේමාව මාරු කරන්න" data-i18n-title="theme.toggle" data-i18n-aria="theme.toggle">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container page-main lib">
+    <nav class="crumbs" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="nav.home">මුල් පිටුව</a><span class="sep">/</span><a href="library.html" id="crumbLib" data-i18n="nav.library">පොත්ගුල</a><span id="crumbMore"></span>
+    </nav>
+    <header class="page-head" id="libHead">
+      <h1 data-i18n="nav.library">පොත්ගුල</h1>
+      <p class="page-lede" id="libLede"></p>
+    </header>
+
+    <form class="lib-search" id="libForm" role="search">
+      <div class="lib-q">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="libQ" autocomplete="off" enterkeyhint="search" maxlength="200">
+      </div>
+      <select id="libBook"></select>
+      <button type="submit" class="lib-btn lib-go" id="libGo"></button>
+    </form>
+
+    <div id="libView" aria-live="polite"></div>
+    <div id="libHome">
+      <section aria-labelledby="booksT">
+        <h2 class="lib-h" id="booksT"><span data-lang="si">පොත්</span><span data-lang="en">Books</span></h2>
+        <div class="lib-books" id="libBooks"></div>
+      </section>
+
+      <!-- AI සම්බන්ධ කිරීම -->
+      <section class="lib-ai" id="ai" aria-labelledby="aiT">
+        <h2 id="aiT"><span data-lang="si">AI එකකින් මේ පොත්වලින් අසන්න</span><span data-lang="en">Ask these books through an AI</span></h2>
+        <p><span data-lang="si">Claude හෝ Antigravity වැනි AI එකකට පහත ලිපිනය එක් කළ විට, එය මේ පොත්වල සොයා, පොත සහ පිටු අංකය (නැත්නම් සූත්‍රය, ගාථාව හෝ කොටස) සමඟ පිළිතුරු දෙයි; සටහන් ද හදා දෙයි. ගිණුමක් හෝ මුරපදයක් මෙම අඩවියට අවශ්‍ය නැත.</span><span data-lang="en">Add the address below to an AI such as Claude or Antigravity. It then searches these books and answers with the book and its page, sutta, verse or section, and can write notes. This site needs no account or password.</span></p>
+        <div class="lib-addr"><code>https://buddhistapps.vercel.app/api/mcp</code><button type="button" class="lib-btn" data-copy="https://buddhistapps.vercel.app/api/mcp"><span data-lang="si">පිටපත් කරන්න</span><span data-lang="en">Copy</span></button></div>
+
+        <details open>
+          <summary>Claude</summary>
+          <div data-lang="si"><ol>
+            <li><a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=BEA%20Library&amp;connectorUrl=https%3A%2F%2Fbuddhistapps.vercel.app%2Fapi%2Fmcp" target="_blank" rel="noopener noreferrer">Claude වෙත සම්බන්ධ කරන්න</a> ඔබා, ඔබේ Claude ගිණුමට පිවිසෙන්න.</li>
+            <li>කවුළුවක් ඉබේම විවෘත නොවුණොත්, <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Connectors</a> පිටුවේ <b>Add</b> › <b>Add custom connector</b> තෝරා, නම <b>BEA Library</b> ලෙසත් ඉහත ලිපිනයත් දෙන්න.</li>
+            <li>Sign-in method <b>No sign-in</b> දැයි බලා <b>Add</b> ඔබන්න. <b>Connect</b> පෙනේ නම් එය ද ඔබන්න.</li>
+            <li>අලුත් chat එකක <b>+</b> › <b>Connectors</b> හි BEA Library ක්‍රියාත්මක කර ප්‍රශ්නය අසන්න.</li>
+          </ol><p class="lib-note">නොමිලේ Claude ගිණුමකට එක් කළ හැක්කේ custom connector එකක් පමණි.</p></div>
+          <div data-lang="en"><ol>
+            <li>Press <a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=BEA%20Library&amp;connectorUrl=https%3A%2F%2Fbuddhistapps.vercel.app%2Fapi%2Fmcp" target="_blank" rel="noopener noreferrer">Connect to Claude</a> and sign in to your Claude account.</li>
+            <li>If no window opens, go to <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Connectors</a>, choose <b>Add</b> › <b>Add custom connector</b>, name it <b>BEA Library</b> and give the address above.</li>
+            <li>Check that the sign-in method is <b>No sign-in</b> and press <b>Add</b>. If you see <b>Connect</b>, press it too.</li>
+            <li>In a new chat, turn on BEA Library under <b>+</b> › <b>Connectors</b> and ask.</li>
+          </ol><p class="lib-note">A free Claude account can add only one custom connector.</p></div>
+        </details>
+
+        <details>
+          <summary>Antigravity</summary>
+          <div data-lang="si"><ol>
+            <li>Antigravity ඇති පරිගණකයේදී <button type="button" class="lib-link" data-copy-from="agSi">මේ උපදෙස පිටපත් කරන්න</button>.</li>
+            <li>Antigravity විවෘත කර, chat එකට එය අලවා යවන්න. අවසර ඉල්ලුවොත්, එක් කරන්නේ <b>bea-library</b> පමණක් දැයි බලා අවසර දෙන්න.</li>
+            <li>Antigravity සම්පූර්ණයෙන් වසා නැවත විවෘත කර, අලුත් සංවාදයක අසන්න.</li>
+          </ol><pre id="agSi">මගේ Antigravity එකට MCP server එකක් එක් කරන්න.
+නම: bea-library
+වර්ගය: HTTP (Streamable HTTP), sign-in අවශ්‍ය නැත
+ලිපිනය: https://buddhistapps.vercel.app/api/mcp
+mcp_config.json හි "mcpServers" තුළට "bea-library": { "serverUrl": "https://buddhistapps.vercel.app/api/mcp" } පමණක් එක් කරන්න. දැනට ඇති වෙනත් servers හෝ සැකසුම් වෙනස් නොකරන්න. අවසානයේ එක් කළ දේ මට පෙන්වන්න.</pre></div>
+          <div data-lang="en"><ol>
+            <li>On the computer that has Antigravity, <button type="button" class="lib-link" data-copy-from="agEn">copy this instruction</button>.</li>
+            <li>Open Antigravity, paste it into the chat and send it. If it asks for permission, check that it adds only <b>bea-library</b>, then allow it.</li>
+            <li>Quit Antigravity completely, open it again and ask in a new conversation.</li>
+          </ol><pre id="agEn">Add an MCP server to my Antigravity.
+Name: bea-library
+Type: HTTP (Streamable HTTP), no sign-in
+URL: https://buddhistapps.vercel.app/api/mcp
+In mcp_config.json add only "bea-library": { "serverUrl": "https://buddhistapps.vercel.app/api/mcp" } inside "mcpServers". Do not change any other server or setting. Show me what you added.</pre></div>
+        </details>
+
+        <h3><span data-lang="si">අසා බලන්න</span><span data-lang="en">Try asking</span></h3>
+        <ul class="lib-ask">
+          <li><span data-lang="si">පොත්ගුලෙන් සොයා, නිරෝධසමාපත්තියට සමවැදිය හැක්කේ කාටද, කොපමණ කලක් ද කියා පිටු අංක සමඟ පහදන්න.</span><span data-lang="en">From the library, who can enter nirodhasamāpatti and for how long? Give page numbers.</span></li>
+          <li><span data-lang="si">හේතු ප්‍රත්‍යය ගැන පොත්ගුලේ ඇති කරුණු වලින් මූලාශ්‍ර සහිත කෙටි සටහනක් හදන්න.</span><span data-lang="en">Make short notes with sources on hetu-paccaya from the library.</span></li>
+          <li><span data-lang="si">කුසල ත්‍රිකයේ පද තුනේ ස්වරූපාර්ථ පොත්ගුලේ දැක්වෙන සැටි වගුවකින් පෙන්වන්න.</span><span data-lang="en">Show in a table how the library explains the three terms of the kusala tika.</span></li>
+        </ul>
+        <p class="lib-note"><span data-lang="si">AI පිළිතුරක වැරදි තිබිය හැක. දී ඇති පිටුව විවෘත කර තහවුරු කරගන්න.</span><span data-lang="en">An AI can make mistakes. Open the cited page and check.</span></p>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-grid">
+
+          <div class="footer-col footer-about">
+            <a href="index.html" class="footer-brand">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"/>
+                </svg>
+              </span>
+              <span class="footer-brand-name" data-i18n="brand.full">බෞද්ධ ධර්ම පුස්තකාලය</span>
+            </a>
+            <p data-i18n="footer.blurb">ත්‍රිපිටක ධර්මය හදාරන්නන් සඳහා නොමිලේ ලබාගත හැකි අධ්‍යාපනික යෙදුම් සහ ධර්ම ග්‍රන්ථ PDF එකතුවකි.</p>
+            <div class="footer-chips">
+              <span class="footer-chip" data-i18n="footer.free">නොමිලේ</span>
+              <span class="footer-chip">Web</span>
+              <span class="footer-chip">Android</span>
+              <span class="footer-chip">iOS</span>
+            </div>
+          </div>
+
+          <nav class="footer-col" aria-labelledby="footerExplore">
+            <h3 id="footerExplore" data-i18n="footer.explore">අඩවිය</h3>
+            <ul>
+              <li><a href="index.html#apps" data-i18n="nav.apps">යෙදුම්</a></li>
+              <li><a href="index.html#books" data-i18n="nav.books">ග්‍රන්ථ</a></li>
+              <li><a href="library.html" data-i18n="nav.library">පොත්ගුල</a></li>
+              <li><a href="about.html" data-i18n="nav.about">අප ගැන</a></li>
+              <li><a href="contact.html" data-i18n="nav.contact">සම්බන්ධ වන්න</a></li>
+            </ul>
+          </nav>
+
+          <nav class="footer-col" aria-labelledby="footerLegal">
+            <h3 id="footerLegal" data-i18n="footer.legal">නීතිමය තොරතුරු</h3>
+            <ul>
+              <li><a href="privacy.html" data-i18n="footer.privacy">රහස්‍යතා ප්‍රතිපත්තිය</a></li>
+              <li><a href="copyright.html" data-i18n="footer.copyright">ප්‍රකාශන හිමිකම් සහ මූලාශ්‍ර</a></li>
+              <li><button type="button" class="footer-link-btn" onclick="openCookieSettings()" data-i18n="footer.cookie">Cookie සැකසුම්</button></li>
+            </ul>
+          </nav>
+
+          <div class="footer-col footer-contact">
+            <h3 data-i18n="footer.contact">සම්බන්ධ වන්න</h3>
+            <p class="footer-contact-text" data-i18n="footer.contactText">ප්‍රශ්න, යෝජනා හෝ දෝෂ වාර්තා කිරීම් සඳහා අප හා සම්බන්ධ වන්න.</p>
+            <a href="contact.html" class="footer-cta">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span data-i18n="footer.contactCta">පණිවිඩයක් යවන්න</span>
+            </a>
+            <a href="https://www.youtube.com/channel/UCEE-chO1DIJtN_PKkVTCtBQ" class="footer-cta footer-youtube" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
+              <span data-i18n="footer.youtube">YouTube නාලිකාව</span>
+            </a>
+            <a href="#" class="footer-mail" data-contact-email data-hide-if-no-email hidden></a>
+          </div>
+
+        </div>
+
+        <div class="footer-blessing"><span data-i18n="footer.blessing">බුද්ධසාසනං චිරං තිට්ඨතු!</span></div>
+
+        <div class="footer-bottom">
+          <p class="footer-copy">© <span data-year>2026</span> <span data-i18n="footer.rightsName">බෞද්ධ ධර්ම පුස්තකාලය හා මෘදුකාංග</span></p>
+          <div class="footer-bottom-right">
+            <div class="lang-switch" role="group" aria-label="භාෂාව / Language" data-i18n-aria="lang.aria">
+              <button type="button" data-set-lang="si" aria-pressed="true" title="සිංහල">සිංහල</button>
+              <button type="button" data-set-lang="en" aria-pressed="false" title="English">English</button>
+            </div>
+            <button type="button" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="ඉහළට යන්න" title="ඉහළට යන්න" data-i18n-aria="footer.top" data-i18n-title="footer.top">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="theme.js" defer></script>
+  <script src="modern.js?v=1" defer></script>
+  <script type="module" src="library.js?v=3"></script>
+</body>
+</html>

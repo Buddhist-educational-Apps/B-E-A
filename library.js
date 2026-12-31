@@ -1,0 +1,174 @@
+/* ============================================================
+   library.js — පොත්ගුල පිටුව: සෙවීම, ප්‍රතිඵල, පිටු කියවීම, පටුන
+   buddhistapps.vercel.app මත /api/library භාවිත කරයි (දුරකථනයට වේගවත්).
+   GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
+   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය
+   ============================================================ */
+import * as Core from "./library-core.js?v=2";
+
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const en = () => document.documentElement.lang === "en";
+const L = (si, e) => (en() ? e : si);
+const num = (n) => Number(n).toLocaleString("en-US");
+
+Core.setLoader(async (name) => {
+  const r = await fetch("books-data/" + name);
+  if (!r.ok) throw new Error(name + " " + r.status);
+  return r.json();
+});
+
+/* ---------- දත්ත: api, නැත්නම් browser තුළම ---------- */
+let useApi = !/\.github\.io$/.test(location.hostname);
+async function api(params, local) {
+  if (useApi) {
+    try {
+      const r = await fetch("/api/library?" + new URLSearchParams(params));
+      if (r.ok && /json/.test(r.headers.get("content-type") || "")) return await r.json();
+      if (r.status !== 404 && r.status !== 405 && r.status < 500) throw new Error("api " + r.status);
+    } catch (e) { if (!navigator.onLine) throw e; }
+    useApi = false;
+  }
+  return local();
+}
+const isG = (b) => b && b.startsWith("g:");          // තේරීම: පොතක් හෝ "g:කාණ්ඩය"
+const getHits = (q, b, o) => { const f = isG(b) ? { g: b.slice(2) } : b ? { b } : {}; return api({ q, ...f, ...(o && { o }) }, () => Core.search(q, { book: f.b, group: f.g, limit: 20, offset: o || 0 })); };
+const getWord = (w) => api({ w }, () => Core.lookup(w, { limit: 6 }));
+const getPage = (b, p) => api({ b, p }, async () => { const r = await Core.readPages(b, p); return { page: r.pages[0], of: r.meta.pages }; });
+const getToc = (b) => api({ b, toc: 1 }, async () => ({ toc: await Core.getToc(b) }));
+
+/* ---------- තත්ත්වය ---------- */
+let BOOKS = [], seq = 0, last = null;
+const state = () => { const u = new URLSearchParams(location.search); return { q: (u.get("q") || "").trim(), b: u.get("b") || "", p: parseInt(u.get("p"), 10) || 0, toc: u.has("toc"), g: u.get("g") || "" }; };
+function href(s) {
+  const u = new URLSearchParams();
+  if (s.b) u.set("b", s.b); if (s.g) u.set("g", s.g); if (s.p) u.set("p", s.p); if (s.toc) u.set("toc", 1); if (s.q) u.set("q", s.q);
+  return location.pathname + (u.size || [...u].length ? "?" + u : "");
+}
+function go(s) { history.pushState(null, "", href(s)); render(true); }
+
+/* ---------- පෙළ → HTML ---------- */
+function mark(t, r) {
+  if (!r || !r.keys || !r.keys.length) return esc(t);
+  return t.split(/([\u0d80-\u0dff\u200d]+|[A-Za-zĀ-ỹ]+)/).map((w, i) => (i % 2 && Core.wordHit(w, r.keys, r.loose) ? `<mark>${esc(w)}</mark>` : esc(w))).join("");
+}
+function textHtml(t, r) {
+  const out = []; let rows = [];
+  const fmt = (x) => x.split("**").map((y, i) => (i % 2 ? `<b>${mark(y, r)}</b>` : mark(y, r))).join("");
+  const flush = () => { if (rows.length) out.push(`<div class="lib-tbl" tabindex="0"><table>${rows.join("")}</table></div>`); rows = []; };
+  for (const l of t.split("\n")) {
+    if (l.startsWith("| ")) { rows.push("<tr>" + l.trim().slice(1, -1).split("|").map((c) => `<td>${fmt(c.trim())}</td>`).join("") + "</tr>"); continue; }
+    flush();
+    if (l === "---") out.push("<hr>");
+    else if (l.startsWith("## ")) out.push(`<h2>${fmt(l.slice(3))}</h2>`);
+    else if (l[0] === "\x02") out.push(`<p class="ent">${fmt(l.slice(1))}</p>`);
+    else if (l.trim()) out.push(`<p>${fmt(l)}</p>`);
+  }
+  flush(); return out.join("");
+}
+const label = (p, n, l) => (l ? esc(l) + (p ? L(`, පිටුව ${p}`, `, page ${p}`) : "") : p ? L(`පිටුව ${p}`, `Page ${p}`) + ` (PDF ${n})` : L(`PDF පිටුව ${n}`, `PDF page ${n}`));
+const size = (b) => (b.pdf ? L(`පිටු ${num(b.pages)}`, `${num(b.pages)} pages`) : L(`කොටස් ${num(b.pages)}`, `${num(b.pages)} sections`));
+const GROUP_EN = { "අභිධර්ම": "Abhidhamma", "පාළි ව්‍යාකරණ": "Pāli grammar", "ශබ්දකෝෂ": "Dictionaries", "පාළි සාහිත්‍ය": "Pāli literature" };
+const NOTE_EN = { "සංස්කරණය කර අවසන් නැත": "Editing of this text is not finished" };
+const groups = () => [...new Set(BOOKS.map((b) => b.category))].map((g) => [g, L(g, GROUP_EN[g] || g), BOOKS.filter((b) => b.category === g)]);
+const book = (id) => BOOKS.find((b) => b.id === id);
+const pdf = (b, n) => Core.pdfUrl(b, n, ".").replace("./", "");
+
+/* ---------- දර්ශන ---------- */
+function home() {
+  $("libBooks").innerHTML = groups().map(([, name, list]) => `<h3 class="lib-grp">${esc(name)} <small>${list.length}</small></h3>` + list.map((b) => `<article class="lib-book"><h3>${esc(b.title)}</h3>
+    <p>${[esc(b.author), b.year, size(b)].filter(Boolean).join(" · ")}</p>${b.note ? `<p class="lib-tag">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}
+    <div><a class="lib-btn" data-go href="${href({ b: b.id, p: b.offset + 1 })}">${L("කියවන්න", "Read")}</a>
+    <a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>
+    ${b.pdf ? `<a class="lib-btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}</div></article>`).join("")).join("");
+}
+const noteOf = (id) => { const n = (book(id) || {}).note; return n ? `<small class="lib-tag">${esc(L(n, NOTE_EN[n] || n))}</small>` : ""; };
+const hitHtml = (h, r, q) => `<li><a data-go href="${href({ b: h.book, p: h.page, q })}"><strong>${esc(h.title)}</strong>${noteOf(h.book)}
+  <small>${label(h.printed, h.page, h.label)}${h.chapter ? " · " + esc(h.chapter) : ""}</small><p>${mark(h.snippet, r)}</p></a></li>`;
+const wordHtml = (w, q) => `<section class="lib-dict" aria-label="${L("ශබ්දකෝෂ අරුත", "Dictionary")}"><h2>${L("ශබ්දකෝෂවල", "In the dictionaries")}${w.exact ? "" : `: ${esc(w.key)}`}</h2><ul>${w.entries.map((e) => `<li><a data-go href="${href({ b: e.book, p: e.page, q })}"><p>${esc(e.text)}</p><small>${esc(e.title)}</small></a></li>`).join("")}</ul></section>`;
+async function results(s, my) {
+  const f = s.b || (s.g && "g:" + s.g), wq = !s.b && (!s.g || s.g === Core.DICT) && s.q.split(/\s+/).length <= 2 ? getWord(s.q).catch(() => null) : null;
+  const v = $("libView"); v.innerHTML = `<p class="lib-msg" role="status">${L("සොයමින්…", "Searching…")}</p>`;
+  const r = await getHits(s.q, f, 0), w = await wq; if (my !== seq) return; last = r;
+  const dict = w && w.entries.length ? wordHtml(w, s.q) : "";
+  if (!r.total && !dict) {
+    v.innerHTML = `<p class="lib-sum"><b>“${esc(s.q)}”</b> ${L("හමු නොවීය.", "was not found.")}</p><p class="lib-warn">${L("වචන අඩු කර, හෝ සිංහල වචනය වෙනුවට පාළි වචනය (ප්‍රත්‍යය → පච්චය) යොදා බලන්න.", "Try fewer words, or the Pāli word instead of the Sinhala one (ප්‍රත්‍යය → පච්චය).")}</p>`; return;
+  }
+  const n = r.partial ? r.total : r.full;
+  v.innerHTML = `<p class="lib-sum"><b>“${esc(s.q)}”</b> — ${L(`තැන් ${num(n)}ක`, `${num(n)} ${n === 1 ? "place" : "places"}`)}</p>${dict}
+    ${r.partial ? `<p class="lib-warn">${L("සියලු වචන එකම පිටුවක නැත. මේ ඇත්තේ වචන කිහිපයක් පමණක් ගැළපෙන පිටු ය.", "No page has all the words. These pages match only some of them.")}</p>` : ""}
+    <ul class="lib-hits" id="libHits">${r.hits.map((h) => hitHtml(h, r, s.q)).join("")}</ul><div class="lib-more"></div>`;
+  let shown = r.hits.length; const m = v.querySelector(".lib-more");
+  const btn = () => { m.innerHTML = shown < r.total ? `<button type="button" class="lib-btn">${L("තවත් පෙන්වන්න", "Show more")}</button>` : ""; if (m.firstChild) m.firstChild.onclick = async () => { m.firstChild.disabled = true; const x = await getHits(s.q, f, shown); if (my !== seq) return; shown += x.hits.length || r.total; $("libHits").insertAdjacentHTML("beforeend", x.hits.map((h) => hitHtml(h, r, s.q)).join("")); btn(); }; };
+  btn();
+}
+async function reader(s, my) {
+  const b = book(s.b), n = Math.max(1, Math.min(s.p, b.pages)), v = $("libView");
+  if (!v.querySelector(".lib-read")) v.innerHTML = `<p class="lib-msg" role="status">${L("පිටුව පූරණය වේ…", "Loading the page…")}</p>`;
+  const { page: g } = await getPage(b.id, n); if (my !== seq) return;
+  let r = null; if (s.q) { r = last && last.query === s.q ? last : null; if (!r) { try { r = last = await getHits(s.q, "", 0); } catch { /* ඉස්මතු කිරීම පමණි */ } if (my !== seq) return; } }
+  const nav = (k, t) => `<a class="lib-btn" data-go ${k < 1 || k > b.pages ? 'aria-disabled="true"' : ""} href="${href({ b: b.id, p: k, q: s.q })}">${t}</a>`;
+  v.innerHTML = `<div class="lib-bar">${nav(n - 1, "← " + L("පෙර", "Prev"))}
+      <form class="lib-pg" id="libPg"><label for="libN">${b.pdf ? "PDF" : L("කොටස", "Section")}</label><input id="libN" type="number" inputmode="numeric" min="1" max="${b.pages}" value="${n}"><span>/ ${b.pages}</span></form>${nav(n + 1, L("ඊළඟ", "Next") + " →")}</div>
+    <div class="lib-acts"><a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>${b.pdf ? `<a class="lib-btn" href="${pdf(b, n)}" target="_blank" rel="noopener">${L("PDF පිටුව", "PDF page")}</a>` : ""}
+      <button type="button" class="lib-btn" data-copy="${esc(Core.cite(b, g) + "\n" + Core.readUrl(b, n))}">${L("මූලාශ්‍රය පිටපත් කරන්න", "Copy source")}</button></div>
+    <article class="lib-read" lang="si">${g.c ? `<p class="ch">${esc(g.c)}</p>` : ""}<p class="no">${label(g.p, n, g.l)}</p>${b.note ? `<p class="lib-warn">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}
+      ${g.x && b.pdf ? `<p class="lib-warn">${L("මෙම පිටුවේ වගු හෝ රූප සටහන් ඇත. ඒවා හරියටම බැලීමට “PDF පිටුව” විවෘත කරන්න.", "This page has tables or diagrams. Open “PDF page” to see them as printed.")}</p>` : ""}
+      ${g.t ? textHtml(g.t, r) : `<p class="lib-msg">${L("මෙම පිටුවේ කියවිය හැකි අකුරු නැත. PDF පිටුව බලන්න.", "This page has no readable text. See the PDF page.")}</p>`}
+      ${g.f ? `<details class="lib-ed"><summary>${L("සංස්කාරක සටහන්", "Editor’s notes")} (${g.f.length})</summary>${g.f.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}</article>
+    <div class="lib-more">${nav(n - 1, "← " + L("පෙර පිටුව", "Previous page"))}&nbsp;${nav(n + 1, L("ඊළඟ පිටුව", "Next page") + " →")}</div>`;
+  $("libPg").onsubmit = (e) => { e.preventDefault(); const k = parseInt($("libN").value, 10); if (k >= 1 && k <= b.pages) go({ b: b.id, p: k, q: s.q }); };
+  $("libN").onchange = () => $("libPg").requestSubmit();
+}
+async function contents(s, my) {
+  const b = book(s.b), v = $("libView"); v.innerHTML = `<p class="lib-msg" role="status">${L("පටුන පූරණය වේ…", "Loading the contents…")}</p>`;
+  const { toc } = await getToc(b.id); if (my !== seq) return;
+  v.innerHTML = `<div class="lib-toc"><h2 class="lib-h">${esc(b.title)}: ${L("පටුන", "contents")}</h2>${b.note ? `<p class="lib-warn">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}<ol>${toc.map(([n, t, k]) => `<li${k === 2 ? ' class="sub"' : ""}><a data-go href="${href({ b: b.id, p: n })}"><span>${esc(t)}</span><span>${b.pdf ? n - b.offset : ""}</span></a></li>`).join("")}</ol></div>`;
+}
+
+async function render(move) {
+  const my = ++seq, s = state(), b = book(s.b);
+  if (s.b && !b) s.b = "";
+  $("libQ").placeholder = L("සොයන්න: හේතු ප්‍රත්‍යය, තදාරම්මණ, hetupaccayo", "Search: hetupaccayo, tadārammaṇa, හේතු ප්‍රත්‍යය");
+  $("libQ").setAttribute("aria-label", L("පොත් තුළ සොයන්න", "Search inside the books"));
+  $("libGo").textContent = L("සොයන්න", "Search");
+  $("libBook").setAttribute("aria-label", L("පොත", "Book"));
+  $("libBook").innerHTML = `<option value="">${L("සියලු පොත්", "All books")}</option>` + groups().map(([g, name, list]) => `<optgroup label="${esc(name)}">${list.length > 1 ? `<option value="g:${esc(g)}">${esc(name)}: ${L("සියල්ල", "all")}</option>` : ""}${list.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
+  $("libBook").value = s.b || (s.g && "g:" + s.g) || ""; $("libQ").value = s.q;
+  $("libLede").textContent = L(`පොත් ${BOOKS.length}ක් තුළ සිංහලෙන් හෝ පාළියෙන් සොයන්න, කියවන්න, AI එකකින් අසන්න.`, `Search ${BOOKS.length} books in Sinhala or Pāli, read them, or ask them through an AI.`);
+  const isHome = !s.q && !s.b;
+  $("libHome").hidden = !isHome; $("libHead").hidden = !isHome;
+  $("crumbMore").innerHTML = b ? `<span class="sep">/</span> <span aria-current="page">${esc(b.title)}</span>` : "";
+  home(); if (isHome) $("libView").innerHTML = "";
+  if (move) window.scrollTo(0, 0);
+  try {
+    if (b && s.p) await reader(s, my);
+    else if (b && (s.toc || !s.q)) await contents(s, my);
+    else if (s.q) await results(s, my);
+  } catch (e) {
+    console.error(e);
+    if (my === seq) $("libView").innerHTML = `<p class="lib-msg" role="alert">${L("පූරණය කළ නොහැකි විය. අන්තර්ජාලය බලා නැවත උත්සාහ කරන්න.", "Could not load. Check your connection and try again.")}</p>`;
+  }
+}
+
+/* ---------- සිදුවීම් ---------- */
+$("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("libQ").value.trim(), b = $("libBook").value; $("libQ").blur(); const f = isG(b) ? { g: b.slice(2) } : { b }; if (q) go({ q, ...f }); else if (b && !f.g) go({ b, toc: 1 }); else go({}); });
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest("a[data-go], #crumbLib");
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); history.pushState(null, "", a.id === "crumbLib" ? location.pathname : a.getAttribute("href")); render(true); return; }
+  const c = e.target.closest("[data-copy], [data-copy-from]"); if (!c) return;
+  const text = c.dataset.copy || $(c.dataset.copyFrom).textContent;
+  try { await navigator.clipboard.writeText(text); } catch { window.prompt(L("පිටපත් කරගන්න:", "Copy this:"), text); return; }
+  if (!c.dataset.html) c.dataset.html = c.innerHTML;
+  c.textContent = L("පිටපත් විය ✓", "Copied ✓"); setTimeout(() => { c.innerHTML = c.dataset.html; }, 1800);
+});
+document.addEventListener("keydown", (e) => {
+  const s = state(); if (!s.p || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, b = book(s.b);
+  if (d && b && s.p + d >= 1 && s.p + d <= b.pages) go({ b: s.b, p: s.p + d, q: s.q });
+});
+window.addEventListener("popstate", () => render(false));
+document.addEventListener("languagechange", () => render(false));
+
+Core.getIndex().then((i) => { BOOKS = i.books; return render(false); }).then(() => { if (location.hash === "#ai") $("ai").scrollIntoView(); })
+  .catch((e) => { console.error(e); $("libView").innerHTML = '<p class="lib-msg" role="alert">පොත් ලැයිස්තුව පූරණය කළ නොහැකි විය.</p>'; });

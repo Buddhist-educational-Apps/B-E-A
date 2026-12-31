@@ -1361,3 +1361,22 @@ html .library-books .pdf-badge {
 .btn-desktop-dl:hover { border-color: #02a875; background: rgba(1, 135, 95, .2); transform: translateY(-1px); }
 html.light .btn-desktop-dl { background: #f0faf6; border-color: rgba(1, 135, 95, .28); color: #075a43; }
 html.light .btn-desktop-dl:hover { border-color: #01875f; background: #dff4eb; color: #064d3b; }
+
+/* ---------- මුල් පිටුවේ පොත්ගුල සබැඳිය ---------- */
+.library-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--accent-ring);
+  border-radius: var(--r-lg);
+  background: var(--accent-soft);
+  color: var(--text-main);
+  text-decoration: none;
+  transition: border-color .2s, background .2s;
+}
+.library-cta:hover { border-color: var(--accent-gold); }
+.library-cta svg { flex-shrink: 0; color: var(--accent-gold); }
+.library-cta strong { display: block; color: var(--text-bright); font-family: var(--font-display); font-size: 1.05rem; line-height: 1.6; }
+.library-cta small { display: block; color: var(--text-muted); font-size: .88rem; line-height: 1.7; }

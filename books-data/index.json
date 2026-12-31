@@ -1,0 +1,233 @@
+{
+ "updated": "2026-12-31",
+ "books": [
+  {
+   "id": "matika",
+   "title": "අභිධර්ම මාතිකා අධ්‍යයන ප්‍රවේශය",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2023",
+   "pdf": "pdfs/Abhidhamma-matika.pdf",
+   "category": "අභිධර්ම",
+   "pages": 427,
+   "offset": 43
+  },
+  {
+   "id": "cittaveeti",
+   "title": "අභිධර්ම චිත්තවීථි විනිශ්චය",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2026",
+   "pdf": "pdfs/Abhidhamma-cittaveeti.pdf",
+   "category": "අභිධර්ම",
+   "pages": 122,
+   "offset": 17
+  },
+  {
+   "id": "dhatukata",
+   "title": "ධාතුකථා ප්‍රකරණ අධ්‍යයන ප්‍රවේශය",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2023",
+   "pdf": "pdfs/Abhidhamma-dhatukata.pdf",
+   "category": "අභිධර්ම",
+   "pages": 246,
+   "offset": 25
+  },
+  {
+   "id": "patthanathree",
+   "title": "පට්ඨාන ත්‍රි රාශිය",
+   "author": "අති පූජ්‍ය නා උයනේ අරියධම්ම මාහිමි, පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2022",
+   "pdf": "pdfs/Abhidhamma-patthanathree.pdf",
+   "category": "අභිධර්ම",
+   "pages": 166,
+   "offset": 29
+  },
+  {
+   "id": "patthanaa",
+   "title": "පට්ඨාන ප්‍රකරණ අධ්‍යයන ප්‍රවේශය",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2024",
+   "pdf": "pdfs/Abhidhamma-patthanaa.pdf",
+   "category": "අභිධර්ම",
+   "pages": 1062,
+   "offset": 83
+  },
+  {
+   "id": "patthanas",
+   "title": "පට්ඨාන ප්‍රකරණ අධ්‍යයන ප්‍රවේශය (ශුද්ධ සංඛ්‍යා සහ ස්වරූපාර්ථ)",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2023",
+   "pdf": "pdfs/Abhidhamma-patthanas.pdf",
+   "category": "අභිධර්ම",
+   "pages": 188,
+   "offset": 25
+  },
+  {
+   "id": "patthanamps",
+   "title": "පට්ඨාන මහාපකරණ සන්නය - දෙවන භාගය",
+   "author": "පූජ්‍ය කඩුවෙල අතුලඤාණ හිමි",
+   "year": "2023",
+   "pdf": "pdfs/Abhidhamma-patthanamps.pdf",
+   "category": "අභිධර්ම",
+   "pages": 428,
+   "offset": 37
+  },
+  {
+   "id": "abhidharmaya",
+   "title": "අභිධර්මය",
+   "author": "වාගීශ්වර පඬිතුමා, ආචාර්ය උහන්ඕවිට සාසනතිලක හිමි (සම්පාදක)",
+   "year": "1946",
+   "category": "අභිධර්ම",
+   "unit": "section",
+   "pages": 74,
+   "offset": 0,
+   "note": "සංස්කරණය කර අවසන් නැත"
+  },
+  {
+   "id": "kaccayana-viggaha",
+   "title": "කච්චායන විග්ගහ ටීකාව",
+   "author": "",
+   "year": "",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 1048,
+   "offset": 0,
+   "note": "සංස්කරණය කර අවසන් නැත"
+  },
+  {
+   "id": "sandehavighatani",
+   "title": "මහාරූපසිද්ධිය: සන්දේහවිඝාතනී සන්නය",
+   "author": "චොළිය බුද්ධප්‍රිය මහාස්ථවිර (මූලය)",
+   "year": "1936",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 419,
+   "offset": 0
+  },
+  {
+   "id": "tatvadipika",
+   "title": "තත්වදීපිකාව: බාලාවතාර වර්ණනාව",
+   "author": "යගිරල පඤ්ඤානන්ද නාහිමි",
+   "year": "1928",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 520,
+   "offset": 0
+  },
+  {
+   "id": "balavatara-puccha",
+   "title": "බාලාවතාර පුච්ඡාවිස්සජ්ජනය",
+   "author": "කරගම්පිටියේ ජොතිරතන හිමි",
+   "year": "1915",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 248,
+   "offset": 0
+  },
+  {
+   "id": "kaccayana-shadakara",
+   "title": "කාත්‍යායන ෂඩාකාර වර්ණනාව",
+   "author": "නෑබොඩ සීලවිමල හිමි සහ උරුගල ඤාණිස්සර හිමි",
+   "year": "1928",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 58,
+   "offset": 0
+  },
+  {
+   "id": "saddasaratthajalini",
+   "title": "සද්දසාරත්ථජාලිනී සන්නය",
+   "author": "නාගිත හිමි (මූලය)",
+   "year": "",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 107,
+   "offset": 0
+  },
+  {
+   "id": "nipataratanakara",
+   "title": "නිපාතරතනාකරය",
+   "author": "පරියත්තිවිසාරදාචරිය ගුණානන්ද හිමි",
+   "year": "1931",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 208,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "pada-sambandhaya",
+   "title": "පද සම්බන්ධය (අන්වය) සැකසීමේදී දතයුතු කරුණු",
+   "author": "",
+   "year": "",
+   "category": "පාළි ව්‍යාකරණ",
+   "unit": "section",
+   "pages": 17,
+   "offset": 0
+  },
+  {
+   "id": "abhidhana-suci",
+   "title": "අභිධානප්පදීපිකාසූචිය",
+   "author": "වස්කඩුවේ සුභූති මහානායක හිමි",
+   "year": "1893",
+   "category": "ශබ්දකෝෂ",
+   "unit": "section",
+   "pages": 419,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "abhidhana-vocabulary",
+   "title": "අභිධානප්පදීපිකාසූචිය: සිංහලාර්ථ කාණ්ඩය",
+   "author": "වස්කඩුවේ සුභූති මහානායක හිමි",
+   "year": "1893",
+   "category": "ශබ්දකෝෂ",
+   "unit": "section",
+   "pages": 245,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "dhatvattha",
+   "title": "ධාත්වත්ථවණ්ණනා",
+   "author": "කුළුපණ වජිරඤාණ හිමි",
+   "year": "1927",
+   "category": "ශබ්දකෝෂ",
+   "unit": "section",
+   "pages": 257,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "dhatupatha",
+   "title": "පාලි ධාතුපාඨය",
+   "author": "Andersen සහ Smith සංස්කරණය ඇසුරින්",
+   "year": "1921",
+   "category": "ශබ්දකෝෂ",
+   "unit": "section",
+   "pages": 125,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "amara-sabdavali",
+   "title": "අමර ශබ්දාවලී: සංස්කෘත-සිංහල අකාරාදිය",
+   "author": "ඩබ්ලිව්. ජේමිස් ප්‍රනාන්දු",
+   "year": "1922",
+   "category": "ශබ්දකෝෂ",
+   "unit": "section",
+   "pages": 335,
+   "offset": 0,
+   "dict": 1
+  },
+  {
+   "id": "padyavabodhini",
+   "title": "පද්‍යාවබෝධිනී: සමන්තකූටවණ්ණනා ව්‍යාඛ්‍යාව",
+   "author": "රැකඩහේණේ චන්දජෝති හිමි",
+   "year": "1941",
+   "category": "පාළි සාහිත්‍ය",
+   "unit": "section",
+   "pages": 120,
+   "offset": 0
+  }
+ ]
+}

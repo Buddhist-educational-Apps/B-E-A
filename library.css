@@ -1,0 +1,120 @@
+/* ============================================================
+   library.css — පොත්ගුල පිටුව (library.html). වර්ණ සියල්ල modern.css හි tokens වලින්.
+   ============================================================ */
+.lib [hidden] { display: none !important; }
+.lib .page-head { margin-bottom: 26px; padding-bottom: 22px; }
+.lib-h, .lib-ai h2 { font-family: var(--font-display); color: var(--text-bright); font-size: 1.35rem; line-height: 1.6; margin: 34px 0 14px; }
+.lib-ai h3 { font-family: var(--font-display); color: var(--text-bright); font-size: 1.08rem; margin: 24px 0 8px; }
+
+/* බොත්තම් */
+.lib-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--border-light); border-radius: var(--r-md);
+  background: var(--bg-elevated); color: var(--text-bright);
+  font: 600 .92rem/1.5 var(--font-ui); text-decoration: none; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.lib-btn:hover { border-color: var(--accent-gold); background: var(--bg-hover); }
+.lib-btn[disabled], .lib-btn[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.lib-go { background: var(--accent-gold); border-color: var(--accent-gold); color: #1a140f; }
+html.light .lib-go { color: #fff; }
+.lib-go:hover { background: var(--accent-gold); filter: brightness(1.08); }
+.lib-link { padding: 0; border: 0; background: none; color: var(--accent-gold); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* සෙවුම */
+.lib-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px) auto; gap: 10px; }
+.lib-q { position: relative; }
+.lib-q svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+.lib-q input, .lib-search select, .lib-pg input {
+  width: 100%; height: 50px;
+  border: 1px solid var(--border-light); border-radius: var(--r-md);
+  background: var(--bg-input); color: var(--text-bright);
+  font: 400 1rem/1.5 var(--font-ui);
+}
+.lib-q input { padding: 0 14px 0 44px; }
+.lib-search select { padding: 0 12px; text-overflow: ellipsis; }
+.lib-q input:focus, .lib-search select:focus, .lib-pg input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ප්‍රතිඵල */
+.lib-sum { margin: 22px 0 12px; color: var(--text-muted); }
+.lib-warn { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--accent-gold); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--accent-soft); color: var(--text-main); font-size: .94rem; line-height: 1.8; }
+.lib-hits { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.lib-hits a { display: block; padding: 14px 18px; border: 1px solid var(--border-color); border-radius: var(--r-lg); background: var(--bg-surface); color: var(--text-main); text-decoration: none; transition: border-color .2s; }
+.lib-hits a:hover { border-color: var(--accent-gold); }
+.lib-hits strong { display: block; color: var(--text-bright); font-family: var(--font-display); font-weight: 700; line-height: 1.6; }
+.lib-hits small { display: block; margin-bottom: 4px; color: var(--accent-gold); font-size: .84rem; line-height: 1.7; }
+.lib-hits p { margin: 0; color: var(--text-muted); font-size: .96rem; line-height: 1.85; overflow-wrap: anywhere; }
+.lib mark { padding: 0 2px; border-radius: 4px; background: var(--accent-ring); color: var(--text-bright); }
+.lib-more { display: flex; justify-content: center; }
+
+/* පොත් */
+.lib-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.lib-book { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--border-color); border-radius: var(--r-lg); background: var(--bg-surface); }
+.lib-book h3 { margin: 0; font-family: var(--font-display); font-size: 1.06rem; line-height: 1.6; color: var(--text-bright); }
+.lib-book p { margin: 0 0 12px; color: var(--text-muted); font-size: .9rem; line-height: 1.75; }
+.lib-book div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+
+/* කියවනය */
+.lib-bar { position: sticky; top: 70px; z-index: 20; display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 10px 0; background: var(--bg-main); border-bottom: 1px solid var(--border-color); }
+.lib-pg { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: .92rem; white-space: nowrap; }
+.lib-pg input { width: 76px; height: 44px; text-align: center; }
+.lib-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.lib-read { max-width: 800px; margin: 0 auto; padding: 22px 0 10px; }
+.lib-read .ch { margin: 0 0 4px; color: var(--accent-gold); font-size: .88rem; line-height: 1.7; }
+.lib-read .no { margin: 0 0 18px; color: var(--text-dim); font-size: .86rem; }
+.lib-read h2 { margin: 26px 0 12px; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.7; color: var(--text-bright); text-align: center; }
+.lib-read p { margin: 0 0 14px; color: var(--text-main); font-family: var(--font-display); font-weight: 500; font-size: 1.06rem; line-height: 2; overflow-wrap: anywhere; }
+.lib-read hr { margin: 20px 0; border: 0; border-top: 1px solid var(--border-light); }
+.lib-tbl { margin: 0 0 18px; overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--r-md); }
+.lib-tbl table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.75; }
+.lib-tbl td { min-width: 2.4em; padding: 7px 10px; border: 1px solid var(--border-color); color: var(--text-main); vertical-align: top; }
+.lib-toc { max-width: 800px; margin: 0 auto; }
+.lib-toc ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.lib-toc a { display: flex; gap: 14px; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-color); color: var(--text-main); text-decoration: none; line-height: 1.7; }
+.lib-toc a:hover { color: var(--accent-gold); }
+.lib-toc span:last-child { flex-shrink: 0; color: var(--text-dim); }
+
+/* AI */
+.lib-ai { max-width: 860px; margin-top: 44px; padding-top: 10px; border-top: 1px solid var(--border-color); scroll-margin-top: 80px; }
+.lib-ai p, .lib-ai li { color: var(--text-muted); line-height: 1.95; }
+.lib-ai b { color: var(--text-bright); }
+.lib-ai a { color: var(--accent-gold); text-underline-offset: 3px; }
+.lib-ai ol, .lib-ai ul { margin: 8px 0; padding-left: 24px; }
+.lib-ai li { margin-bottom: 6px; }
+.lib-addr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.lib-addr code { flex: 1 1 260px; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: var(--r-md); background: var(--bg-input); color: var(--text-bright); font-size: .92rem; overflow-wrap: anywhere; }
+.lib-ai details { margin: 10px 0; padding: 4px 18px; border: 1px solid var(--border-color); border-radius: var(--r-lg); background: var(--bg-surface); }
+.lib-ai summary { padding: 10px 0; color: var(--text-bright); font-weight: 700; cursor: pointer; }
+.lib-ai pre { margin: 6px 0 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted); font: 400 .86rem/1.8 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lib-note { font-size: .88rem; }
+.lib-msg { padding: 30px 0; color: var(--text-muted); text-align: center; }
+
+@media (max-width: 768px) {
+  .lib-search { grid-template-columns: minmax(0, 1fr) auto; }
+  .lib-q { grid-column: 1 / -1; }
+  .lib-search select { height: 46px; }
+  .lib-bar { top: 60px; gap: 6px; }
+  .lib-bar .lib-btn, .lib-acts .lib-btn { padding: 8px 12px; font-size: .86rem; }
+  .lib-bar { justify-content: space-between; }
+  .lib-pg input { width: 62px; }
+  .lib-read p { font-size: 1.02rem; }
+  .lib-read { padding-top: 16px; }
+}
+@media print { .lib-search, .lib-bar, .lib .crumbs { display: none; } }
+
+/* කාණ්ඩ, ශබ්දකෝෂ අරුත්, සංස්කාරක සටහන් */
+.lib-grp { grid-column: 1 / -1; margin: 14px 0 0; font-size: 1.12rem; color: var(--accent-gold); }
+.lib-grp small { color: var(--text-dim); font-weight: 500; }
+.lib-tag { color: var(--accent-gold) !important; font-size: .85rem; }
+.lib-dict { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); border-radius: 12px; }
+.lib-dict h2 { margin: 0 0 8px; font-size: 1rem; }
+.lib-dict ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lib-dict a { display: block; color: var(--text-main); text-decoration: none; }
+.lib-dict a:hover small { text-decoration: underline; }
+.lib-dict p { display: -webkit-box; margin: 0; overflow: hidden; line-height: 1.75; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: pre-line; overflow-wrap: anywhere; }
+.lib-dict small { color: var(--accent-gold); }
+.lib-read p.ent { padding-left: 1em; text-indent: -1em; }
+.lib-ed { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-dim); font-size: .88em; }
+.lib-ed summary { cursor: pointer; }
+.lib-toc li.sub a { padding-left: 18px; }
