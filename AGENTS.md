@@ -35,6 +35,10 @@ AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස�
 
 **ෆෝල්ඩරයක් එක් කිරීම:** `index.json` හි `folders` තුළට `{"id", "name", "en", "parent"}` පේළියක් එක් කරන්න (`parent` = එය ඇතුළත් වන ෆෝල්ඩරයේ `id`; මුල් මට්ටමේ නම් අත්හරින්න). පොත් නැති ෆෝල්ඩර පිටුවේ නොපෙනේ.
 
+**PDF පමණක් ඇති පොත් (පෙළ සෙවිය නොහැකි):** `index.json` හි `files` තුළට `{"id", "title", "folder", "pdf", "size", "pages"}` පේළියක් එක් කරන්න. `count` = බාගත කිරීම් ගණන තබන යතුර (Firebase `downloads/<count>`); `books` හි PDF ඇති පොත්වලටත් එය දිය හැක.
+
+මුල් පිටුවේ "පොත්ගුල" ෆෝල්ඩර ලැයිස්තුව (`data.js` › `renderFolders`) පෙන්වන්නේත් මේ `index.json` එකමයි; එය වෙනම වෙනස් කිරීම අවශ්‍ය නැත.
+
 ## Gemini භාවිතය
 Browser එකේ සිට Gemini අවශ්‍ය නම් සෘජුවම Google API එක call නොකර, `/api/gemini` endpoint එක භාවිතා කරන්න:
 

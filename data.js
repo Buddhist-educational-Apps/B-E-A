@@ -271,8 +271,6 @@ const booksData = [
 // ==========================================
 // භාෂා සහාය (Sinhala / English)
 // ==========================================
-const countCache = {};
-
 const tr = (key, params) => (window.I18N ? window.I18N.t(key, params) : key);
 const curLang = () => (window.I18N ? window.I18N.lang : 'si');
 
@@ -420,8 +418,7 @@ function searchable(kind, item, fields) {
 // ==========================================
 function renderContent() {
   renderApps(appsData);
-  renderBooks(booksData);
-  loadAllDownloadCounts();
+  loadFolders();
 }
 
 // ==========================================
@@ -641,95 +638,44 @@ function toggleAppCard(appId) {
 }
 
 // ==========================================
-// Books Table Render කිරීම (දුරකථන මගින් බාගත කිරීමට පහසු වන සේ සකසා ඇත)
+// පොත්ගුලේ ෆෝල්ඩර Render කිරීම (books-data/index.json වෙතින්; library.html හි ඇති ෆෝල්ඩරම)
 // ==========================================
-function renderBooks(books) {
-  const container = document.getElementById("pdfFileList");
-  if (!container) return;
+let libraryIndex = null;
 
-  if (books.length === 0) {
-    container.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">${tr('books.empty')}</div>`;
-    return;
-  }
-
-  const grouped = {};
-  books.forEach(book => {
-    const folder = book.folder || "වෙනත්";
-    if (!grouped[folder]) grouped[folder] = [];
-    grouped[folder].push(book);
-  });
-  ["සූත්‍ර", "පාලි", "සංස්කරණය කරන ලද පැරණි ග්‍රන්ථ"].forEach(folder => {
-    if (!grouped[folder]) grouped[folder] = [];
-  });
-
-  const folderOrder = new Map([
-    ["විනය", 0], ["Vinaya", 0],
-    ["අභිධර්ම", 1], ["Abhidhamma", 1],
-    ["සූත්‍ර", 2], ["Sutta", 2],
-    ["පාලි", 3], ["Pali", 3],
-    ["සංස්කරණය කරන ලද පැරණි ග්‍රන්ථ", 4],
-    ["Edited Ancient Texts", 4]
-  ]);
-  const emptyFolderLabels = {
-    "සූත්‍ර": "books.folder.sutta",
-    "පාලි": "books.folder.pali",
-    "සංස්කරණය කරන ලද පැරණි ග්‍රන්ථ": "books.folder.editedAncient"
-  };
-  const folderNames = Object.keys(grouped).sort((a, b) =>
-    (folderOrder.get(a) ?? 4) - (folderOrder.get(b) ?? 4) || a.localeCompare(b)
-  );
-
-  container.innerHTML = folderNames.map(folderName => `
-    <div class="folder-group" data-folder="${folderName}">
-      <div class="folder-header" onclick="toggleFolder(this)">
-        <span class="folder-arrow" aria-hidden="true"></span>
-        <span class="folder-icon" aria-hidden="true"></span>
-        <span class="folder-name">${grouped[folderName].length
-          ? loc('book', grouped[folderName][0], 'folder')
-          : tr(emptyFolderLabels[folderName])}</span>
-        <span class="folder-count">${tr('books.count', { n: grouped[folderName].length })}</span>
-      </div>
-      <div class="folder-books" style="display: none;">
-        ${grouped[folderName].length ? grouped[folderName].map(book => `
-          <a href="${book.pdfUrl}" 
-             download="${loc('book', book, 'title')}.pdf"
-             class="table-row" 
-             onclick="handleDownload('${book.countKey}')"
-             target="_blank" 
-             rel="noopener noreferrer"
-             title="${tr('dl.title', { title: loc('book', book, 'title') })}">
-            <div class="file-col-title">
-              <span class="pdf-badge">PDF</span>
-              <span class="file-text">${loc('book', book, 'title')}</span>
-            </div>
-            <span class="file-col-cat">${loc('book', book, 'category')}</span>
-            <span class="file-col-count" id="count-${book.countKey}">${countCache[book.countKey] !== undefined ? countCache[book.countKey] : book.downloads}</span>
-            <div class="file-col-size-wrap" style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
-              <span class="file-col-size">${book.size}</span>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-gold); flex-shrink: 0;" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </div>
-          </a>
-        `).join("") : `<p class="folder-empty">${tr('books.folder.empty')}</p>`}
-      </div>
-    </div>
-  `).join("");
+function loadFolders() {
+  if (!document.getElementById("libraryFolders")) return;
+  fetch("books-data/index.json")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(ix => { libraryIndex = ix; renderFolders(); })
+    .catch(() => {});                                // පූරණය නොවුණහොත් පොත්ගුලට යන සබැඳිය ඉතිරි වේ
 }
 
-function toggleFolder(headerElement) {
-  const folderGroup = headerElement.parentElement;
-  const folderBooks = folderGroup.querySelector(".folder-books");
+function renderFolders() {
+  const container = document.getElementById("libraryFolders");
+  if (!container || !libraryIndex) return;
 
-  const isOpen = folderGroup.classList.contains("open");
+  const books = libraryIndex.books.concat(libraryIndex.files || []);
+  const parentOf = new Map(libraryIndex.folders.map(f => [f.id, f.parent || ""]));
+  const count = id => books.filter(b => {            // ඇතුළත ෆෝල්ඩරවල පොත් ද සමඟ
+    for (let f = b.folder, n = 0; f && n < 9; n++) { if (f === id) return true; f = parentOf.get(f); }
+    return false;
+  }).length;
+  const collator = new Intl.Collator("si");
 
-  if (isOpen) {
-    folderGroup.classList.remove("open");
-    folderBooks.style.display = "none";
-  } else {
-    folderGroup.classList.add("open");
-    folderBooks.style.display = "block";
-  }
+  container.innerHTML = libraryIndex.folders
+    .filter(f => !f.parent && count(f.id))
+    .sort((a, b) => collator.compare(a.name, b.name))
+    .map(f => `
+    <div class="folder-group">
+      <a class="folder-header" href="library.html?f=${f.id}">
+        <span class="folder-icon" aria-hidden="true"></span>
+        <span class="folder-name">${curLang() === 'en' ? (f.en || f.name) : f.name}</span>
+        <span class="folder-count">${tr('books.count', { n: count(f.id) }).replace(/^1 books$/, '1 book')}</span>
+        <span class="folder-arrow" aria-hidden="true"></span>
+      </a>
+    </div>`).join("");
+  const total = document.getElementById("folderTotal");
+  if (total) total.textContent = tr('books.count', { n: books.length });
 }
 
 function toggleInstallGuide(button) {
@@ -807,7 +753,6 @@ function initFirebaseAndLoadCounts() {
     try {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       db = firebase.database();
-      loadAllDownloadCounts();
     } catch(e) {}
     return;
   }
@@ -821,44 +766,16 @@ function initFirebaseAndLoadCounts() {
       try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
-        loadAllDownloadCounts();
-      } catch(e) {}
+        } catch(e) {}
     };
     document.head.appendChild(dbScript);
   };
   document.head.appendChild(appScript);
 }
 
-function loadAllDownloadCounts() {
-  if (!db) return;
-  booksData.forEach(book => {
-    if (book.countKey) getDownloadCount(book.countKey);
-  });
-}
-
-function getDownloadCount(countKey) {
-  if (!db) return;
-  db.ref('downloads/' + countKey).once('value')
-    .then(snapshot => {
-      updateCountDisplay(countKey, snapshot.val() || 0);
-    })
-    .catch(() => {
-      updateCountDisplay(countKey, 0);
-    });
-}
-
 function incrementDownloadCount(countKey) {
   if (!db || !countKey) return;
-  db.ref('downloads/' + countKey).transaction(current => (current || 0) + 1)
-    .then(result => {
-      if (result.committed) updateCountDisplay(countKey, result.snapshot.val());
-    });
-}
-
-function updateCountDisplay(countKey, value) {
-  countCache[countKey] = value;
-  const element = document.getElementById(`count-${countKey}`);
-  if (element) element.textContent = value;
+  db.ref('downloads/' + countKey).transaction(current => (current || 0) + 1);
 }
 
 function handleDownload(countKey) {
@@ -980,7 +897,6 @@ document.addEventListener('click', event => {
 // Global Scope Bindings
 window.shareApp = shareApp;
 window.toggleAppCard = toggleAppCard;
-window.toggleFolder = toggleFolder;
 window.openLightbox = openLightbox;
 window.closeLightbox = closeLightbox;
 window.handleDownload = handleDownload;
@@ -995,10 +911,9 @@ window.clearSearch = clearSearch;
 // ==========================================
 document.addEventListener('languagechange', function () {
   const expandedIds = Array.from(document.querySelectorAll('.playstore-card.expanded')).map(el => el.id);
-  const openFolders = Array.from(document.querySelectorAll('.folder-group.open')).map(el => el.dataset.folder);
 
   renderApps(appsData);
-  renderBooks(booksData);
+  renderFolders();
 
   expandedIds.forEach(id => {
     const el = document.getElementById(id);
@@ -1008,16 +923,6 @@ document.addEventListener('languagechange', function () {
       if (summary) summary.setAttribute('aria-expanded', 'true');
     }
   });
-  openFolders.forEach(name => {
-    document.querySelectorAll('.folder-group').forEach(group => {
-      if (group.dataset.folder === name) {
-        group.classList.add('open');
-        const books = group.querySelector('.folder-books');
-        if (books) books.style.display = 'block';
-      }
-    });
-  });
-
   const input = document.getElementById('searchInput');
   if (input && input.value.trim()) performSearch(input.value.trim());
 });

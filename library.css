@@ -119,3 +119,4 @@ html.light .lib-go { color: #fff; }
 .lib-ed { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-dim); font-size: .88em; }
 .lib-ed summary { cursor: pointer; }
 .lib-toc li.sub a { padding-left: 18px; }
+#libDl { margin: 14px 0 0; }
