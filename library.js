@@ -4,7 +4,7 @@
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
    ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය
    ============================================================ */
-import * as Core from "./library-core.js?v=3";
+import * as Core from "./library-core.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -12,10 +12,19 @@ const en = () => document.documentElement.lang === "en";
 const L = (si, e) => (en() ? e : si);
 const num = (n) => Number(n).toLocaleString("en-US");
 
+const whole = new Map();
 Core.setLoader(async (name) => {
   const r = await fetch("books-data/" + name);
   if (!r.ok) throw new Error(name + " " + r.status);
   return r.json();
+}, async (name, from, to) => {
+  const part = to !== undefined, cut = (u) => ({ data: part ? u.subarray(from, to) : u });
+  if (whole.has(name)) return cut(whole.get(name));
+  const r = await fetch("books-data/" + name, part ? { headers: { Range: `bytes=${from}-${to - 1}` } } : {});
+  if (!r.ok) throw new Error(name + " " + r.status);
+  const u = new Uint8Array(await r.arrayBuffer()); if (part && r.status === 206) return { data: u };
+  if (part) whole.set(name, u);                      // server එක කොටස් නොදේ නම් ගොනුව මතකයේ තබාගනී
+  return cut(u);
 });
 
 /* ---------- දත්ත: api, නැත්නම් browser තුළම ---------- */
@@ -94,6 +103,7 @@ const ICON = {
   pdf: svg('<rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor">PDF</text>', "ic-b"),
   text: svg('<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 6.6C10 5.2 7 4.9 3.5 5.2v13c3.5-.3 6.5 0 8.5 1.4 2-1.4 5-1.7 8.5-1.4v-13C17 4.9 14 5.2 12 6.6zm0 0v13"/>', "ic-b")
 };
+const source = (b) => (b.source ? `<p class="lib-src">${L("පෙළ ලබාගත්තේ", "Text from")}: <a href="${esc(b.source)}" target="_blank" rel="noopener">${esc(Core.SRC)}</a></p>` : "");
 /** ෆෝල්ඩරයක ඇති දේ: මුලින් ෆෝල්ඩර, ඊළඟට පොත්; අකාරාදි පිළිවෙළට ("" = මුල) */
 function list(id) {
   const f = folder(id), n = f ? inside(id).length : BOOKS.length;
@@ -105,7 +115,7 @@ function list(id) {
 function about(b) {
   const first = b.offset + 1, src = [b.title, b.author, b.year].filter(Boolean).join(", ") + "\n" + Core.readUrl(b, first).replace(/&p=\d+$/, "");
   $("libView").innerHTML = `<section class="lib-one" aria-labelledby="oneT"><h1 id="oneT" lang="si">${esc(b.title)}</h1>
-    <p class="lib-meta">${[meta(b), size(b)].filter(Boolean).join(" · ")}</p>${b.file ? `<p class="lib-meta">${L("මේ පොත ඇත්තේ PDF ලෙස පමණයි.", "This book is a PDF only.")}</p>` : ""}${b.note ? `<p class="lib-warn">${noteText(b)}</p>` : ""}
+    <p class="lib-meta">${[meta(b), size(b)].filter(Boolean).join(" · ")}</p>${b.file ? `<p class="lib-meta">${L("මේ පොත ඇත්තේ PDF ලෙස පමණයි.", "This book is a PDF only.")}</p>` : ""}${b.note ? `<p class="lib-warn">${noteText(b)}</p>` : ""}${source(b)}
     <div class="lib-acts">${b.file ? "" : `<a class="lib-btn lib-go" data-go href="${href({ b: b.id, p: first })}">${L("කියවන්න", "Read")}</a>
       <a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>`}
       ${b.pdf ? `<a class="lib-btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">${L("PDF කියවන්න", "Open PDF")}</a>
@@ -148,9 +158,10 @@ async function reader(s, my) {
     <div class="lib-acts"><a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>${b.pdf ? `<a class="lib-btn" href="${pdf(b, n)}" target="_blank" rel="noopener">${L("PDF පිටුව", "PDF page")}</a>` : ""}
       <button type="button" class="lib-btn" data-copy="${esc(Core.cite(b, g) + "\n" + Core.readUrl(b, n))}">${L("මූලාශ්‍රය පිටපත් කරන්න", "Copy source")}</button></div>
     <article class="lib-read" lang="si">${g.c ? `<p class="ch">${esc(g.c)}</p>` : ""}<p class="no">${label(g.p, n, g.l)}</p>${b.note ? `<p class="lib-warn">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}
+      ${g.x && b.source ? `<p class="lib-warn">${L("මුල් පොතේ මේ කොටසේ පින්තූර ඇත. ඒවා මෙහි නැත; පහත මූලාශ්‍රයෙන් බලන්න.", "The original has pictures in this section. They are not shown here; see the source below.")}</p>` : ""}
       ${g.x && b.pdf ? `<p class="lib-warn">${L("මෙම පිටුවේ වගු හෝ රූප සටහන් ඇත. ඒවා හරියටම බැලීමට “PDF පිටුව” විවෘත කරන්න.", "This page has tables or diagrams. Open “PDF page” to see them as printed.")}</p>` : ""}
-      ${g.t ? textHtml(g.t, r) : `<p class="lib-msg">${L("මෙම පිටුවේ කියවිය හැකි අකුරු නැත. PDF පිටුව බලන්න.", "This page has no readable text. See the PDF page.")}</p>`}
-      ${g.f ? `<details class="lib-ed"><summary>${L("සංස්කාරක සටහන්", "Editor’s notes")} (${g.f.length})</summary>${g.f.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}</article>
+      ${g.t ? textHtml(g.t, r) : `<p class="lib-msg">${b.pdf ? L("මෙම පිටුවේ කියවිය හැකි අකුරු නැත. PDF පිටුව බලන්න.", "This page has no readable text. See the PDF page.") : L("මූලාශ්‍රයේ මේ මාතෘකාව යටතේ පෙළක් නැත.", "The source has no text under this heading.")}</p>`}
+      ${g.f ? `<details class="lib-ed"><summary>${L("සංස්කාරක සටහන්", "Editor’s notes")} (${g.f.length})</summary>${g.f.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}${source(b)}</article>
     <div class="lib-more">${nav(n - 1, "← " + L("පෙර පිටුව", "Previous page"))}&nbsp;${nav(n + 1, L("ඊළඟ පිටුව", "Next page") + " →")}</div>`;
   $("libPg").onsubmit = (e) => { e.preventDefault(); const k = parseInt($("libN").value, 10); if (k >= 1 && k <= b.pages) go({ b: b.id, p: k, q: s.q }); };
   $("libN").onchange = () => $("libPg").requestSubmit();
@@ -158,7 +169,7 @@ async function reader(s, my) {
 async function contents(s, my) {
   const b = book(s.b), v = $("libView"); v.innerHTML = `<p class="lib-msg" role="status">${L("පටුන පූරණය වේ…", "Loading the contents…")}</p>`;
   const { toc } = await getToc(b.id); if (my !== seq) return;
-  v.innerHTML = `<div class="lib-toc"><h2 class="lib-h">${esc(b.title)}: ${L("පටුන", "contents")}</h2>${b.note ? `<p class="lib-warn">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}<ol>${toc.map(([n, t, k]) => `<li${k === 2 ? ' class="sub"' : ""}><a data-go href="${href({ b: b.id, p: n })}"><span>${esc(t)}</span><span>${b.pdf ? n - b.offset : ""}</span></a></li>`).join("")}</ol></div>`;
+  v.innerHTML = `<div class="lib-toc"><h2 class="lib-h">${esc(b.title)}: ${L("පටුන", "contents")}</h2>${b.note ? `<p class="lib-warn">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}<ol>${toc.map(([n, t, k]) => `<li${k > 1 ? ` class="sub"${k > 2 ? ` style="--d:${k - 1}"` : ""}` : ""}><a data-go href="${href({ b: b.id, p: n })}"><span>${esc(t)}</span><span>${b.pdf ? n - b.offset : ""}</span></a></li>`).join("")}</ol></div>`;
 }
 
 async function render(move) {

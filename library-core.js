@@ -2,17 +2,19 @@
    library-core.js — පොත්ගුලේ හරය (සෙවීම, කියවීම, මූලාශ්‍ර සබැඳි)
    ------------------------------------------------------------
    library.html (browser), api/library.js සහ api/mcp.js යන තුනම
-   භාවිත කරන්නේ මෙයමයි. දත්ත: books-data/ (index.json + පොතකට
-   එක් ගොනුවක්). පසුව දත්ත වෙනත් ගබඩාවකට (උදා: Turso) ගෙන
-   යන්නේ නම් වෙනස් කළ යුත්තේ setLoader ට දෙන කොටස පමණි.
+   භාවිත කරන්නේ මෙයමයි. දත්ත: books-data/ (index.json, පොතකට
+   <id>.json, සහ එහි සෙවුම් සුචිය idx/<id>.bin). සෙවීමට පොත්
+   කියවන්නේ නැත: සුචියෙන් පිටු සොයා, පෙන්වන පිටු පමණක් ගනී.
+   පසුව දත්ත වෙනත් ගබඩාවකට ගෙන යන්නේ නම් වෙනස් කළ යුත්තේ
+   setLoader ට දෙන කොටස පමණි.
    ============================================================ */
 export const SITE = "https://buddhistapps.vercel.app";
 
-let load = null, index = null;
-const books = new Map();
+let load = null, bytes = null, index = null;
+const books = new Map(), idx = new Map();
 
-/** load(name) → JSON object. උදා: load("matika.json") */
-export function setLoader(fn) { load = fn; index = null; books.clear(); }
+/** load(name) → JSON object, උදා: load("matika.json") · bytes(name, from?, to?) → { data: Uint8Array, size: ගොනුවේ ප්‍රමාණය (දන්නේ නම්) } */
+export function setLoader(fn, bytesFn) { load = fn; bytes = bytesFn || null; index = null; books.clear(); idx.clear(); }
 
 export function getIndex() {
   if (!index) index = load("index.json").catch((e) => { index = null; throw e; });
@@ -36,6 +38,8 @@ export function getBook(id) {
 
 /* ---------- සබැඳි සහ මූලාශ්‍ර ---------- */
 /* පොත් දෙවර්ගයකි: PDF ඇති පොත් (පිටු) සහ Word පෙළින් ආ පොත් (unit: "section" — සූත්‍රය, ගාථාව, අකාරාදි කාණ්ඩය) */
+/** වෙනත් අඩවියකින් ගත් පෙළ (index.json හි source): මුල් පොතට සබැඳිය සමඟ දැක්විය යුතුය */
+export const SRC = "Path Nirvana, pitaka.lk (CC BY-ND 4.0)";
 export const pdfUrl = (b, n, base = SITE) => (b.pdf ? `${base}/${b.pdf}#page=${n}` : "");
 export const readUrl = (b, n, base = SITE) => `${base}/library?b=${b.id}&p=${n}`;
 export const pageLabel = (pg) => (pg.l ? pg.l + (pg.p ? `, පිටුව ${pg.p}` : "") : pg.p ? `පිටුව ${pg.p} (PDF ${pg.n})` : `PDF පිටුව ${pg.n}`);
@@ -87,18 +91,95 @@ const loose = (t) => t.replace(/[ීූාආඊඌටඨඩඪඤඞං]/g, (c)
 const STOP = new Set(("ද ය යි සහ හා හෝ යනු යන යැයි කියා කියලා කියන ගැන පිළිබඳ පිළිබඳව සඳහා නම් වේ වෙයි වූ වන මෙම මේ එම ඒ කුමක් කුමක්ද කුමක්දැයි මොකක් මොකක්ද මොනවා මොනවාද මොනවද කවරේ කවරේද කවර කොහොමද කෙසේ කෙසේද කීයක් කීයද කීයක්ද කීය කිහිපයක් කොපමණ කොපමණද කවුද කවදා කවදාද ඇයි ඇති නැති තිබේ තිබේද තියෙන තියෙනවා තියෙනවාද පහදන්න පහදා දෙන්න විස්තර කරන්න කරන අනුව වල මගින් තුළ එක ලෙස අර්ථය තේරුම " +
   "what is are the a an of in and or how many does do which who when why about explain meaning define").split(/\s+/).map(norm));
 
-const prepped = new Map();                           // පොත → සෙවීමට සැකසූ පිටු
-async function prep(id) {
-  const b = await getBook(id);
-  if (prepped.get(id)?.src === b) return prepped.get(id);
-  const m = await getMeta(id);
-  const P = b.pages.map((pg) => {
-    const t = " " + norm(bare(pg.t)) + " ";
-    return { pg, t, c: " " + norm(pg.l ? pg.c + " " + pg.l : pg.c) + " ", len: t.length, front: pg.n <= m.offset };
+/* ---------- සෙවුම් සුචිය ----------
+   books-data/idx/<id>.bin සාදන්නේ books-data/build-index.mjs. ගොනුව: [meta, words, lens, posts] දිග (uint32 LE × 4), ඉන්පසු ඒ කොටස්.
+   meta  — JSON: size (පොතේ ගොනුවේ බයිට්), toc [සිට, දක්වා], ch (පරිච්ඡේද නම්), pages [[p, l, ch අංකය, x, සිට, දක්වා, අකුරු ගණන]]
+   words — පොතේ ඇති වෙනස් වචන (norm හැඩය), අකාරාදියට, "\n" අතර; අකුරකට එක් බයිටයක්
+   posts — වචනයක් ඇති පිටු: varint (පිටු වෙනස × 2 + වාර 1කට වැඩි නම් 1), වාර ගණන · lens — ඒ එක් එක් කොටසේ දිග */
+const RO = "āīūṅñṭḍṇḷṃ";
+const ENC = (s) => s.replace(/[\u0d80-\u0dffāīūṅñṭḍṇḷṃ]/g, (c) => { const r = RO.indexOf(c); return String.fromCharCode(r < 0 ? c.charCodeAt(0) - 0x0d00 : r + 14); });
+const LFE = Object.fromEntries(Object.entries(LF).map(([a, b]) => [ENC(a), ENC(b)])), LRE = new RegExp("[" + Object.keys(LFE).join("") + "]", "g");
+const latin1 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 16384) s += String.fromCharCode.apply(null, u.subarray(i, i + 16384)); return s; };
+
+/** පොතක සුචිය (Uint8Array). offsets: පිටුවක් පොතේ ගොනුවේ ඇති තැන; නැත්නම් පිටු මතකයෙන් ගනී */
+export function buildIndex(b, offsets) {
+  const words = new Map(), ch = [], chN = new Map(), utf8 = new TextEncoder();
+  const pages = b.pages.map((pg, i) => {
+    const t = norm(bare(pg.t));
+    for (const w of t ? ENC(t).split(" ") : []) { let a = words.get(w); if (!a) words.set(w, a = []); if (a[a.length - 2] === i) a[a.length - 1]++; else a.push(i, 1); }
+    if (!chN.has(pg.c)) { chN.set(pg.c, ch.length); ch.push(pg.c); }
+    return [pg.p, pg.l || "", chN.get(pg.c), pg.x ? 1 : 0, ...(offsets ? offsets.pages[i] : [0, 0]), t.length + 2];
   });
-  const r = { src: b, meta: m, P };
-  prepped.set(id, r);
-  return r;
+  const keys = [...words.keys()].sort(), posts = [], lens = [];
+  const vi = (a, n) => { while (n > 127) { a.push((n & 127) | 128); n = Math.floor(n / 128); } a.push(n); };
+  for (const k of keys) {
+    const a = words.get(k), at = posts.length; let last = 0;
+    for (let i = 0; i < a.length; i += 2) { vi(posts, (a[i] - last) * 2 + (a[i + 1] > 1)); if (a[i + 1] > 1) vi(posts, a[i + 1]); last = a[i]; }
+    vi(lens, posts.length - at);
+  }
+  const W = "\n" + keys.join("\n") + "\n", w = new Uint8Array(W.length);
+  for (let i = 0; i < W.length; i++) w[i] = W.charCodeAt(i);
+  const parts = [utf8.encode(JSON.stringify({ size: offsets ? offsets.size : 0, toc: offsets ? offsets.toc : [0, 0], ch, pages })), w, Uint8Array.from(lens), Uint8Array.from(posts)];
+  const out = new Uint8Array(16 + parts.reduce((n, p) => n + p.length, 0)), dv = new DataView(out.buffer);
+  let o = 16; parts.forEach((p, i) => { dv.setUint32(i * 4, p.length, true); out.set(p, o); o += p.length; });
+  return out;
+}
+class Index {
+  constructor(id, u) {
+    const dv = new DataView(u.buffer, u.byteOffset, u.byteLength), n = [0, 4, 8, 12].map((o) => dv.getUint32(o, true));
+    const at = (i) => 16 + n.slice(0, i).reduce((a, x) => a + x, 0), part = (i) => u.subarray(at(i), at(i) + n[i]);
+    this.id = id; this.m = JSON.parse(new TextDecoder().decode(part(0))); this.W = latin1(part(1)); this.lens = part(2); this.posts = part(3);
+  }
+  /* වචන මායිම්: මුල් අකුරේ තැන සහ එහි පිටු ලැයිස්තුව ඇරඹෙන තැන */
+  at() {
+    if (this.S) return;
+    const W = this.W, S = []; for (let i = 0, e = W.length - 1; i >= 0 && i < e; i = W.indexOf("\n", i + 1)) S.push(i + 1);
+    const P = new Uint32Array(S.length + 1), L = this.lens; let o = 0;
+    for (let k = 0, i = 0; k < S.length; k++) { let n = 0, m = 1, c; do { c = L[i++]; n += (c & 127) * m; m *= 128; } while (c > 127); P[k] = o; o += n; }
+    P[S.length] = o; this.S = Uint32Array.from(S); this.P = P;
+  }
+  /** key ඇතුළත් සියලු වචන: f(පිටුව, මුළු වාර, වචන මුලදී වාර) */
+  find(key, isLoose, f) {
+    this.at();
+    let W = this.W, S = this.S;
+    if (isLoose) {
+      if (!this.L) { this.L = W.replace(LRE, (c) => LFE[c]); const s = new Uint32Array(S.length); for (let i = 0, k = 0; k < s.length; k++, i = this.L.indexOf("\n", i + 1)) s[k] = i + 1; this.LS = s; }
+      W = this.L; S = this.LS;
+    }
+    const q = ENC(key), T = this.posts;
+    for (let i = W.indexOf(q); i >= 0;) {
+      let a = 0, z = S.length - 1; while (a < z) { const h = (a + z + 1) >> 1; if (S[h] <= i) a = h; else z = h - 1; }
+      const end = a + 1 < S.length ? S[a + 1] - 1 : W.length - 1, st = i === S[a] ? 1 : 0;
+      let c = 0; while (i >= 0 && i < end) { c++; i = W.indexOf(q, i + q.length); }
+      for (let o = this.P[a], e = this.P[a + 1], pg = 0; o < e;) {
+        let n = 0, m = 1, x; do { x = T[o++]; n += (x & 127) * m; m *= 128; } while (x > 127);
+        pg += n >> 1; let tf = 1;
+        if (n & 1) { tf = 0; m = 1; do { x = T[o++]; tf += (x & 127) * m; m *= 128; } while (x > 127); }
+        f(pg, c * tf, st * tf);
+      }
+    }
+  }
+}
+const parseIdx = async (id) => {
+  if (bytes) try { return new Index(id, (await bytes(`idx/${id}.bin`)).data); } catch (e) { /* සුචිය නැත: පොතෙන්ම සාදයි */ }
+  return new Index(id, buildIndex(await getBook(id)));
+};
+function getIdx(id) {
+  if (!idx.has(id)) idx.set(id, parseIdx(id).catch((e) => { idx.delete(id); throw e; }));
+  return idx.get(id);
+}
+/** පොතේ ගොනුවෙන් කොටසක් පමණක්; ගොනුව සුචියට වඩා අලුත් නම් null */
+async function slice(ix, a, z) {
+  if (!bytes || !z || books.has(ix.id)) return null;
+  try { const r = await bytes(ix.id + ".json", a, z); return r.size && r.size !== ix.m.size ? null : JSON.parse(new TextDecoder().decode(r.data)); } catch (e) { return null; }
+}
+/** පිටු කිහිපයක් (n = 1 සිට) */
+async function getPages(id, ns) {
+  const ix = await getIdx(id);
+  return Promise.all(ns.map(async (n) => {
+    const m = ix.m.pages[n - 1], pg = m && await slice(ix, m[4], m[5]);
+    return pg && pg.n === n ? pg : (await getBook(id)).pages[n - 1];
+  }));
 }
 function count(t, q) {                               // [මුළු ගණන, වචන මුලදී ඇති ගණන]
   let n = 0, w = 0, i = t.indexOf(q);
@@ -109,6 +190,8 @@ function count(t, q) {                               // [මුළු ගණන,
 export const wordHit = (w, keys, isLoose) => { const n = isLoose ? loose(norm(w)) : norm(w); return !!n && keys.some((k) => n.includes(k)); };
 const isSign = (c) => /[\u0d82\u0d83\u0dca-\u0ddf]/.test(c);
 const trim1 = (s) => { let n = s.length - 1; while (n > 0 && isSign(s[n])) n--; return s.slice(0, isSign(s[s.length - 1]) ? s.length - 1 : n); };
+
+const NEAR = 250;                                   // යාබද වචන බැලීමට පෙළ කියවන උපරිම පිටු ගණන
 
 /**
  * සෙවීම. සියලු වචන ඇති පිටු මුලින්; එවැනි පිටුවක් නැත්නම් partial: true සමඟ
@@ -126,13 +209,14 @@ export async function search(query, { book, group, limit = 10, offset = 0 } = {}
   if (!words.length || (words.length === 1 && words[0].length < 2)) return empty;
 
   const ix = await getIndex(), ids = ix.books.filter((b) => (!book || b.id === book) && (!group || inGroup(ix, b, group))).map((b) => b.id);
-  const sets = await Promise.all(ids.map(prep));
-  const pages = sets.flatMap((s) => s.P.map((x) => ({ x, m: s.meta })));
-  const avg = pages.reduce((a, p) => a + p.x.len, 0) / (pages.length || 1);
+  const metas = new Map(ix.books.map((b) => [b.id, b])), sets = await Promise.all(ids.map(getIdx));
+  const pages = sets.flatMap((s) => s.m.pages.map((g, i) => ({ m: metas.get(s.id), n: i + 1, p: g[0], l: g[1], c: s.m.ch[g[2]], x: g[3], len: g[6] })));
+  const base = []; sets.reduce((n, s, i) => ((base[i] = n), n + s.m.pages.length), 0);
+  const avg = pages.reduce((a, p) => a + p.len, 0) / (pages.length || 1);
+  const probe = (key, isLoose) => { const f = new Map(); sets.forEach((s, i) => s.find(key, isLoose, (pg, n, w) => { const k = base[i] + pg, a = f.get(k); if (a) { a[0] += n; a[1] += w; } else f.set(k, [n, w]); })); return f; };
 
   // වචනයක් කොහේවත් නැත්නම් එහි අග විභක්ති කොටස කෙටි කර බැලීම (චිත්තවීථියෙහි → චිත්තවීථි)
   const terms = [], missing = [];
-  if (ascii) pages.forEach((p) => { p.x.l = p.x.l || loose(p.x.t); });
   words.forEach((w) => {
     const alts = [[w, "t"]];
     if (ascii) alts.unshift([loose(w), "l"]);
@@ -141,7 +225,7 @@ export async function search(query, { book, group, limit = 10, offset = 0 } = {}
     for (const [a, src] of alts) {
       let s = a; const min = Math.max(3, Math.ceil(a.length * 0.6));
       for (;;) {
-        const f = pages.map((p) => count(p.x[src], s)), df = f.reduce((n, c) => n + (c[0] > 0), 0);
+        const f = probe(s, src === "l"), df = f.size;
         if (df) { if (!hit || !hit.cut || s === a) hit = { word: w, key: s, src, f, df, cut: s !== a }; break; }
         const n = /[\u0d80-\u0dff]/.test(s) ? trim1(s) : s.slice(0, -1);
         if (n.length < min) break; s = n;
@@ -158,37 +242,44 @@ export async function search(query, { book, group, limit = 10, offset = 0 } = {}
   const last = words[words.length - 1], src = terms[0].src;
   const run = words.length > 1 ? words.slice(0, -1).join("") + (last.length > 3 ? trim1(last) : last) : "";
   const phrase = src === "l" ? loose(run) : run, close = (t) => t.replace(/ /g, "");
-  const scored = [];
-  pages.forEach((p, i) => {
-    let s = 0, k = 0;
+  const cand = new Set(terms.flatMap((t) => [...t.f.keys()])), scored = [];
+  for (const i of [...cand].sort((a, b) => a - b)) {
+    const p = pages[i]; let s = 0, k = 0, c = "";
     for (const t of terms) {
-      const [n, w] = t.f[i]; if (!n) continue; k++;
-      const tf = w + (n - w) * 0.5;
-      s += t.idf * (tf * 2.2) / (tf + 1.2 * (0.35 + 0.65 * p.x.len / avg));
-      if (p.x.c.includes(t.key)) s += t.idf * 0.6;
-    }
-    if (!k) return;
-    if (phrase && k > 1) {
-      const n = count(p.x[src + "j"] ||= close(p.x[src]), phrase)[0];
-      if (n) s *= 1.5 + Math.min(n, 5) * 0.1;
-      if (n && close(p.x.c).includes(phrase)) s *= 1.4;
-      if (p.x.pg.l && close(norm(p.x.pg.l)).includes(phrase)) s *= 2;   // සූත්‍රයේ නමම සෙවූ විට ඒ සූත්‍රය මුලට
+      const f = t.f.get(i); if (!f) continue; k++;
+      const [n, w] = f, tf = w + (n - w) * 0.5;
+      s += t.idf * (tf * 2.2) / (tf + 1.2 * (0.35 + 0.65 * p.len / avg));
+      c = c || " " + norm(p.l ? p.c + " " + p.l : p.c) + " ";
+      if (c.includes(t.key)) s += t.idf * 0.6;
     }
     if (p.m.category === DICT && !book && !group) s *= 0.3;   // ශබ්දකෝෂ: පද අරුත් වෙනම (lookup) පෙන්වයි
-    if (p.x.front) s *= 0.5;                         // පෙරවදන් සහ පටුන පසුවට
-    scored.push({ p, s, k });
-  });
+    if (p.n <= p.m.offset) s *= 0.5;                 // පෙරවදන් සහ පටුන පසුවට
+    scored.push({ p, i, s, k, c });
+  }
+  if (phrase && terms.length > 1) {
+    // එක් වචනයක් ලෙස ඇති තැන් සුචියෙන්; වචන යාබදව ඇති තැන් හොඳම පිටුවල පෙළෙන් (සියලු පිටු කියවීම වළකයි)
+    const one = probe(phrase, src === "l"), two = scored.filter((h) => h.k > 1).sort((a, b) => b.k - a.k || (one.has(b.i) - one.has(a.i)) || b.s - a.s);
+    const near = new Map(), by = new Map(); two.slice(0, NEAR).forEach((h) => { const a = by.get(h.p.m.id); if (a) a.push(h); else by.set(h.p.m.id, [h]); });
+    await Promise.all([...by].map(async ([id, hs]) => (await getPages(id, hs.map((h) => h.p.n))).forEach((pg, j) => { const t = close(norm(bare(pg.t))); near.set(hs[j].i, count(src === "l" ? loose(t) : t, phrase)[0]); })));
+    for (const h of two) {
+      const n = near.has(h.i) ? near.get(h.i) : (one.get(h.i) || [0])[0];
+      if (n) h.s *= 1.5 + Math.min(n, 5) * 0.1;
+      if (n && close(h.c).includes(phrase)) h.s *= 1.4;
+      if (h.p.l && close(norm(h.p.l)).includes(phrase)) h.s *= 2;   // සූත්‍රයේ නමම සෙවූ විට ඒ සූත්‍රය මුලට
+    }
+  }
   // සියලු වචන ඇති පිටු කිහිපයක් පමණක් නම්, කොටසක් ගැළපෙන පිටු ද ඒවාට පසුව
   const whole = (h) => !missing.length && h.k === terms.length;
   const full = scored.filter(whole).length, partial = !full;
   const list = (full >= 5 ? scored.filter(whole) : scored).sort((a, b) => (whole(b) - whole(a)) || (b.k - a.k) || b.s - a.s);
-  const keys = terms.map((t) => t.key);
+  const keys = terms.map((t) => t.key), isLoose = terms.some((t) => t.src === "l");
+  const show = list.slice(offset, offset + limit), texts = await Promise.all(show.map(async ({ p }) => (await getPages(p.m.id, [p.n]))[0].t));
   return {
-    query: raw, total: list.length, full, partial, missing, loose: terms.some((t) => t.src === "l"),
+    query: raw, total: list.length, full, partial, missing, loose: isLoose,
     terms: terms.map((t) => ({ word: t.word, key: t.key, cut: t.cut })), keys,
-    hits: list.slice(offset, offset + limit).map(({ p, k }) => ({
-      book: p.m.id, title: p.m.title, page: p.x.pg.n, printed: p.x.pg.p, ...(p.x.pg.l && { label: p.x.pg.l }), chapter: p.x.pg.c,
-      matched: k, of: words.length, snippet: snippet(p.x.pg.t, keys, terms.some((t) => t.src === "l")), figure: !!p.x.pg.x
+    hits: show.map(({ p, k }, i) => ({
+      book: p.m.id, title: p.m.title, page: p.n, printed: p.p, ...(p.l && { label: p.l }), chapter: p.c,
+      matched: k, of: words.length, snippet: snippet(texts[i], keys, isLoose), figure: !!p.x
     }))
   };
 }
@@ -216,17 +307,17 @@ export function snippet(text, keys, isLoose = false, size = 42) {
 /** පිටු කියවීම: from සිට to දක්වා (PDF පිටු හෝ කොටස් අංක) */
 export async function readPages(id, from, to = from) {
   const m = await getMeta(id); if (!m) return null;
-  const b = await getBook(id);
   const a = Math.max(1, Math.min(from, m.pages)), z = Math.max(a, Math.min(to, m.pages));
-  return { meta: m, pages: b.pages.slice(a - 1, z) };
+  return { meta: m, pages: await getPages(id, Array.from({ length: z - a + 1 }, (_, i) => a + i)) };
 }
 /** පොතේ මුද්‍රිත පිටු අංකය → PDF පිටු අංකය */
 export async function printedToPdf(id, printed) {
-  const b = await getBook(id), s = String(printed).trim().toLowerCase();
-  const pg = b.pages.find((x) => x.p === s) || b.pages.find((x) => { const m = String(x.p || "").match(/^(\d+)–(\d+)$/); return m && /^\d+$/.test(s) && +m[1] <= +s && +s <= +m[2]; });
-  return pg ? pg.n : null;
+  const P = (await getIdx(id)).m.pages, s = String(printed).trim().toLowerCase();
+  let i = P.findIndex((x) => x[0] === s);
+  if (i < 0) i = P.findIndex((x) => { const m = String(x[0] || "").match(/^(\d+)–(\d+)$/); return m && /^\d+$/.test(s) && +m[1] <= +s && +s <= +m[2]; });
+  return i < 0 ? null : i + 1;
 }
-export async function getToc(id) { return (await getBook(id)).toc; }
+export async function getToc(id) { const ix = await getIdx(id); return (await slice(ix, ...ix.m.toc)) || (await getBook(id)).toc; }
 
 /* ---------- ශබ්දකෝෂ: පදය අනුව අරුත ---------- */
 export const DICT = "ශබ්දකෝෂ";

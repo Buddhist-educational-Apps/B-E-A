@@ -118,5 +118,8 @@ html.light .lib-go { color: #fff; }
 .lib-read p.ent { padding-left: 1em; text-indent: -1em; }
 .lib-ed { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-dim); font-size: .88em; }
 .lib-ed summary { cursor: pointer; }
-.lib-toc li.sub a { padding-left: 18px; }
+.lib-toc li.sub a { padding-left: calc(18px * var(--d, 1)); }
 #libDl { margin: 14px 0 0; }
+.lib-src { margin: 14px 0 0; color: var(--text-muted); font-size: .85rem; line-height: 1.7; }
+.lib-read .lib-src { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+.lib-src a { color: var(--accent-gold); }

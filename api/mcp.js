@@ -5,7 +5,7 @@
    ආකෘතිය රූපසිද්ධි ඇප් එකේ api/mcp.js අනුවයි.
    ============================================================ */
 import "./_books.js";
-import { SITE, cite, getIndex, getMeta, getToc, lookup, pageLabel, pdfUrl, printedToPdf, readPages, readUrl, search } from "../library-core.js";
+import { SITE, SRC, cite, getIndex, getMeta, getToc, lookup, pageLabel, pdfUrl, printedToPdf, readPages, readUrl, search } from "../library-core.js";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX = 24000;                                   // පිළිතුරක උපරිම අකුරු ගණන
@@ -15,7 +15,7 @@ const BOOKS = (await getIndex()).books, BOOK_IDS = BOOKS.map((b) => b.id), GROUP
 const ro = (title) => ({ title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 const str = (description, maxLength = 300) => ({ type: "string", description, maxLength });
 const int = (description, minimum = 1, maximum) => ({ type: "integer", description, minimum, ...(maximum && { maximum }) });
-const GROUP = { type: "string", enum: GROUPS, description: "Only one subject group: අභිධර්ම (Abhidhamma), පාළි ව්‍යාකරණ (Pāḷi grammar), ශබ්දකෝෂ (dictionaries and root lists), පාළි සාහිත්‍ය (Pāḷi literature)" };
+const GROUP = { type: "string", enum: GROUPS, description: "Only one subject group: අභිධර්ම (Abhidhamma), පාළි ව්‍යාකරණ (Pāḷi grammar), ශබ්දකෝෂ (dictionaries and root lists), පාළි සාහිත්‍ය (Pāḷi literature), ධර්ම ග්‍රන්ථ (Dhamma books, most by Ven. Rerukane Chandavimala), භාවනා (meditation, with Visuddhimagga in Sinhala), විනය (Vinaya), බුදු සිරිත හා ජාතක (life of the Buddha and Jātaka), වංශකථා (chronicles: Mahāvaṃsa, Dīpavaṃsa), බෞද්ධ කථා (Dhammapada and other story collections, classical Sinhala prose)" };
 const BOOK = { type: "string", enum: BOOK_IDS, description: "Book id from library_books" };
 
 const TOOLS = [
@@ -26,7 +26,7 @@ const TOOLS = [
   { name: "library_read", description: "Read up to 8 consecutive pages of a book, for the context before and after a search result or a whole topic from the contents. page is the number after the colon in a result id (the PDF page, or the section number in books without a PDF); to go by the number printed on the page, use printed_page instead.", inputSchema: { type: "object", properties: { book: BOOK, page: int("Page or section number from search or contents"), printed_page: str("Page number printed in the book, e.g. \"17\" or \"xii\"", 12), count: int("How many pages (default 2)", 1, 8) }, required: ["book"] }, annotations: ro("Read pages") }
 ].map((t) => ({ name: t.name, title: t.annotations.title, ...t }));
 
-const INSTRUCTIONS = `This is the library of the බෞද්ධ ධර්ම පුස්තකාලය website (${SITE}): the full text of ${BOOK_IDS.length} books in four groups. අභිධර්ම: Sinhala study books on Abhidhamma Mātikā, cittavīthi, Dhātukathā, Paṭṭhāna and a survey of the Abhidhamma. පාළි ව්‍යාකරණ: Kaccāyana, Rūpasiddhi and Bālāvatāra with their commentaries, mostly with Sinhala sannaya. ශබ්දකෝෂ: Pāḷi and Sanskrit dictionaries and root lists. පාළි සාහිත්‍ය: a commentary on Samantakūṭavaṇṇanā. Many texts are in Pāḷi only.
+const INSTRUCTIONS = `This is the library of the බෞද්ධ ධර්ම පුස්තකාලය website (${SITE}): the full text of ${BOOK_IDS.length} books in subject groups. අභිධර්ම: Sinhala study books on Abhidhamma Mātikā, cittavīthi, Dhātukathā, Paṭṭhāna and a survey of the Abhidhamma. පාළි ව්‍යාකරණ: Kaccāyana, Rūpasiddhi and Bālāvatāra with their commentaries, mostly with Sinhala sannaya. ශබ්දකෝෂ: Pāḷi and Sanskrit dictionaries and root lists. පාළි සාහිත්‍ය: a commentary on Samantakūṭavaṇṇanā. ධර්ම ග්‍රන්ථ, භාවනා, විනය: Sinhala books by Ven. Rerukane Chandavimala and others, and the Visuddhimagga in Sinhala. බුදු සිරිත හා ජාතක, වංශකථා, බෞද්ධ කථා: Jātaka, Dhammapada stories, Mahāvaṃsa and classical Sinhala prose. Many of the grammar texts are in Pāḷi only.
 Two kinds of book: those with a PDF are cited by printed page; those without one are cited by sutta, verse, question or section (the citation gives it), and by printed page where known.
 How to answer a question: search with a few key words, not the whole question. Try the Sinhala and the Pāḷi word (ප්‍රත්‍යය / පච්චය), and another wording if little comes back. Read the best pages with fetch or library_read, including the next page when a passage runs on, and answer from what those pages say. For the meaning, derivation or root of a word, use library_word.
 Cite every point with the book title and its page, sutta, verse or section exactly as the citation gives it, linked to the page: the read link opens the text, the PDF link (where there is one) opens the printed page. Never give a page number for a book that shows none. Quote Pāḷi and numbers exactly as returned.
@@ -50,13 +50,13 @@ function check(tool, a) {
 }
 const ok = (text, structured) => ({ content: [{ type: "text", text }], ...(structured && { structuredContent: structured }) });
 const NOTE = "[මෙම පිටුවේ වගු හෝ රූප සටහන් ඇත; ඒවායේ පිහිටීම PDF පිටුවෙන් තහවුරු කරගන්න]";
-const render = (m, pg) => `# ${m.title} — ${pageLabel(pg)}\n${pg.c ? `පරිච්ඡේදය: ${pg.c}\n` : ""}මූලාශ්‍රය: ${cite(m, pg)}\nකියවන්න: ${readUrl(m, pg.n)}\n${m.pdf ? `PDF: ${pdfUrl(m, pg.n)}\n` : ""}${m.note ? `[සැලකිය යුතුයි: ${m.note}]\n` : ""}${pg.x && m.pdf ? NOTE + "\n" : ""}\n${pg.t.replace(/\x02/g, "") || "(මෙම පිටුවේ කියවිය හැකි අකුරු නැත)"}${pg.f ? `\n\nසංස්කාරක සටහන් (පොතේ වචන නොවේ):\n${pg.f.join("\n")}` : ""}`;
+const render = (m, pg) => `# ${m.title} — ${pageLabel(pg)}\n${pg.c ? `පරිච්ඡේදය: ${pg.c}\n` : ""}මූලාශ්‍රය: ${cite(m, pg)}\nකියවන්න: ${readUrl(m, pg.n)}\n${m.pdf ? `PDF: ${pdfUrl(m, pg.n)}\n` : ""}${m.note ? `[සැලකිය යුතුයි: ${m.note}]\n` : ""}${m.source ? `පෙළ ලබාගත්තේ: ${SRC} ${m.source}\n` : ""}${pg.x && m.pdf ? NOTE + "\n" : pg.x && m.source ? "[මුල් පොතේ මේ කොටසේ පින්තූර ඇත; ඒවා මෙහි නැත]\n" : ""}\n${pg.t.replace(/\x02/g, "") || "(මෙහි කියවිය හැකි පෙළක් නැත)"}${pg.f ? `\n\nසංස්කාරක සටහන් (පොතේ වචන නොවේ):\n${pg.f.join("\n")}` : ""}`;
 const size = (b) => (b.pdf ? `PDF පිටු ${b.pages}` : `කොටස් ${b.pages}`);
 
 async function call(name, a) {
   if (name === "library_books") {
     const { books } = await getIndex();
-    if (!a.book) return ok(`# පොත්ගුල: පොත් ${books.length}\n\n${GROUPS.map((g) => `## ${g}\n${books.filter((b) => b.category === g).map((b) => `- **${b.title}** — ${[b.author, b.year].filter(Boolean).join(", ") || "කතෘ සඳහන් නැත"}. book: ${b.id}; ${size(b)}${b.pdf ? "; " + pdfUrl(b, 1).replace(/#.*/, "") : ""}${b.note ? ` (${b.note})` : ""}`).join("\n")}`).join("\n\n")}\n\nපටුන සඳහා book සමඟ නැවත අමතන්න.`);
+    if (!a.book) return ok(`# පොත්ගුල: පොත් ${books.length}\n\n${GROUPS.map((g) => `## ${g}\n${books.filter((b) => b.category === g).map((b) => `- **${b.title}** — ${[b.author, b.year].filter(Boolean).join(", ") || "කතෘ සඳහන් නැත"}. book: ${b.id}; ${size(b)}${b.pdf ? "; " + pdfUrl(b, 1).replace(/#.*/, "") : ""}${b.note ? ` (${b.note})` : ""}${b.source ? "; පෙළ: pitaka.lk" : ""}`).join("\n")}`).join("\n\n")}\n\nපටුන සඳහා book සමඟ නැවත අමතන්න.`);
     const m = await getMeta(a.book), toc = await getToc(a.book), o = +a.offset || 0, part = toc.slice(o, o + 200);
     return ok(`# ${m.title} — පටුන\n${m.note ? `[සැලකිය යුතුයි: ${m.note}]\n` : ""}(${m.pdf ? `PDF පිටු අංකය; මුද්‍රිත අංකය = PDF − ${m.offset}` : "කොටස් අංකය; library_read හි page ලෙස දෙන්න"})\n\n${part.map(([n, t]) => `- ${n}: ${t}`).join("\n")}${o + 200 < toc.length ? `\n\n[තවත් ඇත: offset ${o + 200} — මුළු ${toc.length}]` : ""}`);
   }
@@ -82,11 +82,11 @@ async function call(name, a) {
     return ok(JSON.stringify(s), s);
   }
   if (name === "fetch") {
-    const [, id, n] = String(a.id).trim().match(/^([a-z-]+):(\d+)$/) || [];
+    const [, id, n] = String(a.id).trim().match(/^([a-z0-9-]+):(\d+)$/) || [];
     const m = id && await getMeta(id);
     if (!m || +n < 1 || +n > m.pages) throw new UserError(`“${String(a.id).slice(0, 60)}” හමු නොවීය. id හැඩය: "matika:60".`);
     const pg = (await readPages(id, +n)).pages[0];
-    const s = { id: `${id}:${n}`, title: `${m.title} — ${pageLabel(pg)}`, text: render(m, pg).slice(0, MAX), url: readUrl(m, pg.n), metadata: { book: m.title, ...(m.note && { book_note: m.note }), author: m.author, year: m.year, printed_page: pg.p, ...(m.pdf ? { pdf_page: pg.n, pdf: pdfUrl(m, pg.n) } : { section: pg.l }), chapter: pg.c } };
+    const s = { id: `${id}:${n}`, title: `${m.title} — ${pageLabel(pg)}`, text: render(m, pg).slice(0, MAX), url: readUrl(m, pg.n), metadata: { book: m.title, ...(m.note && { book_note: m.note }), ...(m.source && { text_source: `${SRC} ${m.source}` }), author: m.author, year: m.year, printed_page: pg.p, ...(m.pdf ? { pdf_page: pg.n, pdf: pdfUrl(m, pg.n) } : { section: pg.l }), chapter: pg.c } };
     return ok(JSON.stringify(s), s);
   }
   if (name === "library_read") {
@@ -108,7 +108,7 @@ async function handle(m) {
   if (m.id === undefined) return null;               // notification
   const done = (result) => ({ jsonrpc: "2.0", id: m.id, result }), p = m.params || {};
   switch (m.method) {
-    case "initialize": return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "bea-library", title: "B-E-A පොත්ගුල — Buddhist Dhamma Library", version: "1.1.0", websiteUrl: SITE + "/library" }, instructions: INSTRUCTIONS });
+    case "initialize": return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "bea-library", title: "B-E-A පොත්ගුල — Buddhist Dhamma Library", version: "1.2.0", websiteUrl: SITE + "/library" }, instructions: INSTRUCTIONS });
     case "ping": return done({});
     case "tools/list": return done({ tools: TOOLS });
     case "resources/list": return done({ resources: [] });

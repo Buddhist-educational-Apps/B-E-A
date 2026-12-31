@@ -29,9 +29,15 @@ AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස�
 | `library-core.js` | සෙවීම සහ කියවීම (පිටුව, `api/library.js`, `api/mcp.js` තුනම භාවිත කරයි) |
 | `books-data/index.json` | `folders`: ෆෝල්ඩර · `books`: පොත් ලැයිස්තුව |
 | `books-data/<id>.json` | පොතක පෙළ සහ පටුන |
+| `books-data/idx/<id>.bin` | ඒ පොතේ සෙවුම් සුචිය (`build-index.mjs` සාදයි) |
+| `books-data/build-index.mjs` | සුචි සහ `api/_books.js` ලැයිස්තුව අලුත් කරයි |
 | `settings.js`, `settings.css` | හෙඩර් එකේ "සැකසුම්" (සියලු පිටු) |
 
-**පොතක් එක් කිරීම:** `books-data/<id>.json` එක් කර, `index.json` හි `books` තුළ පේළියක් (`folder` = ෆෝල්ඩරයේ `id`) සහ `api/_books.js` හි පේළියක් එක් කරන්න. AI ලිපිනයේ පොත් ලැයිස්තුව ඉබේම අලුත් වේ.
+**පොතක් එක් කිරීම:** `books-data/<id>.json` එක් කර, `index.json` හි `books` තුළ පේළියක් (`folder` = ෆෝල්ඩරයේ `id`) එක් කර, `node books-data/build-index.mjs <id>` දුවවන්න. පොතක පෙළ වෙනස් කළ විටත් එයම දුවවන්න. AI ලිපිනයේ පොත් ලැයිස්තුව ඉබේම අලුත් වේ. `api/_books.js` හි ලැයිස්තුව අතින් වෙනස් නොකරන්න.
+
+**මූලාශ්‍රය:** `source` ඇති පොත් Path Nirvana (pitaka.lk, CC BY-ND 4.0) වෙතින් අවසර සහිතව ගත් ඒවා ය. ඒවායේ පෙළ වෙනස් නොකරන්න; මූලාශ්‍ර පේළිය ඉවත් නොකරන්න.
+
+**ප්‍රමාණය:** Vercel හි function එකකට දැමිය හැක්කේ 250 MB කි. දැනට `books-data/` 125 MB කි.
 
 **ෆෝල්ඩරයක් එක් කිරීම:** `index.json` හි `folders` තුළට `{"id", "name", "en", "parent"}` පේළියක් එක් කරන්න (`parent` = එය ඇතුළත් වන ෆෝල්ඩරයේ `id`; මුල් මට්ටමේ නම් අත්හරින්න). පොත් නැති ෆෝල්ඩර පිටුවේ නොපෙනේ.
 
