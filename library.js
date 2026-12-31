@@ -103,6 +103,7 @@ const ICON = {
   pdf: svg('<rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor">PDF</text>', "ic-b"),
   text: svg('<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 6.6C10 5.2 7 4.9 3.5 5.2v13c3.5-.3 6.5 0 8.5 1.4 2-1.4 5-1.7 8.5-1.4v-13C17 4.9 14 5.2 12 6.6zm0 0v13"/>', "ic-b")
 };
+const OCR = "ස්කෑන් කළ පොතකින් ගත් පෙළකි; අකුරු වැරදි තිබිය හැක.", ocr = (b) => (b.ocr ? `<p class="lib-src">${L(OCR, "This text was taken from a scanned book and may have misread letters.")}</p>` : "");
 const source = (b) => (b.source ? `<p class="lib-src">${L("පෙළ ලබාගත්තේ", "Text from")}: <a href="${esc(b.source)}" target="_blank" rel="noopener">${esc(Core.SRC)}</a></p>` : "");
 /** ෆෝල්ඩරයක ඇති දේ: මුලින් ෆෝල්ඩර, ඊළඟට පොත්; අකාරාදි පිළිවෙළට ("" = මුල) */
 function list(id) {
@@ -115,7 +116,7 @@ function list(id) {
 function about(b) {
   const first = b.offset + 1, src = [b.title, b.author, b.year].filter(Boolean).join(", ") + "\n" + Core.readUrl(b, first).replace(/&p=\d+$/, "");
   $("libView").innerHTML = `<section class="lib-one" aria-labelledby="oneT"><h1 id="oneT" lang="si">${esc(b.title)}</h1>
-    <p class="lib-meta">${[meta(b), size(b)].filter(Boolean).join(" · ")}</p>${b.file ? `<p class="lib-meta">${L("මේ පොත ඇත්තේ PDF ලෙස පමණයි.", "This book is a PDF only.")}</p>` : ""}${b.note ? `<p class="lib-warn">${noteText(b)}</p>` : ""}${source(b)}
+    <p class="lib-meta">${[meta(b), size(b)].filter(Boolean).join(" · ")}</p>${b.file ? `<p class="lib-meta">${L("මේ පොත ඇත්තේ PDF ලෙස පමණයි.", "This book is a PDF only.")}</p>` : ""}${b.note ? `<p class="lib-warn">${noteText(b)}</p>` : ""}${ocr(b)}${source(b)}
     <div class="lib-acts">${b.file ? "" : `<a class="lib-btn lib-go" data-go href="${href({ b: b.id, p: first })}">${L("කියවන්න", "Read")}</a>
       <a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>`}
       ${b.pdf ? `<a class="lib-btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">${L("PDF කියවන්න", "Open PDF")}</a>
@@ -161,7 +162,7 @@ async function reader(s, my) {
       ${g.x && b.source ? `<p class="lib-warn">${L("මුල් පොතේ මේ කොටසේ පින්තූර ඇත. ඒවා මෙහි නැත; පහත මූලාශ්‍රයෙන් බලන්න.", "The original has pictures in this section. They are not shown here; see the source below.")}</p>` : ""}
       ${g.x && b.pdf ? `<p class="lib-warn">${L("මෙම පිටුවේ වගු හෝ රූප සටහන් ඇත. ඒවා හරියටම බැලීමට “PDF පිටුව” විවෘත කරන්න.", "This page has tables or diagrams. Open “PDF page” to see them as printed.")}</p>` : ""}
       ${g.t ? textHtml(g.t, r) : `<p class="lib-msg">${b.pdf ? L("මෙම පිටුවේ කියවිය හැකි අකුරු නැත. PDF පිටුව බලන්න.", "This page has no readable text. See the PDF page.") : L("මූලාශ්‍රයේ මේ මාතෘකාව යටතේ පෙළක් නැත.", "The source has no text under this heading.")}</p>`}
-      ${g.f ? `<details class="lib-ed"><summary>${L("සංස්කාරක සටහන්", "Editor’s notes")} (${g.f.length})</summary>${g.f.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}${source(b)}</article>
+      ${g.f ? `<details class="lib-ed"><summary>${L("සංස්කාරක සටහන්", "Editor’s notes")} (${g.f.length})</summary>${g.f.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}${ocr(b)}${source(b)}</article>
     <div class="lib-more">${nav(n - 1, "← " + L("පෙර පිටුව", "Previous page"))}&nbsp;${nav(n + 1, L("ඊළඟ පිටුව", "Next page") + " →")}</div>`;
   $("libPg").onsubmit = (e) => { e.preventDefault(); const k = parseInt($("libN").value, 10); if (k >= 1 && k <= b.pages) go({ b: b.id, p: k, q: s.q }); };
   $("libN").onchange = () => $("libPg").requestSubmit();
