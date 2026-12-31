@@ -53,6 +53,8 @@ const FILES = {
   "idx/pansiya-panas-jathaka.bin": new URL("../books-data/idx/pansiya-panas-jathaka.bin", import.meta.url),
   "dhammapada.json": new URL("../books-data/dhammapada.json", import.meta.url),
   "idx/dhammapada.bin": new URL("../books-data/idx/dhammapada.bin", import.meta.url),
+  "dhammapada-ss.json": new URL("../books-data/dhammapada-ss.json", import.meta.url),
+  "idx/dhammapada-ss.bin": new URL("../books-data/idx/dhammapada-ss.bin", import.meta.url),
   "mahavanshaya.json": new URL("../books-data/mahavanshaya.json", import.meta.url),
   "idx/mahavanshaya.bin": new URL("../books-data/idx/mahavanshaya.bin", import.meta.url),
   "dipavanshaya.json": new URL("../books-data/dipavanshaya.json", import.meta.url),

@@ -315,6 +315,16 @@
    "unit": "section",
    "pages": 427,
    "offset": 0,
+   "source": "https://pitaka.lk/dhammapada/index-old.html"
+  },
+  {
+   "id": "dhammapada-ss",
+   "title": "ධම්මපද කතා (සද්ධර්ම සාගරය)",
+   "category": "බෞද්ධ කථා",
+   "folder": "dhammapada",
+   "unit": "section",
+   "pages": 901,
+   "offset": 0,
    "source": "https://pitaka.lk/dhammapada/"
   },
   {
