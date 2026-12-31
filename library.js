@@ -38,7 +38,7 @@ const getPage = (b, p) => api({ b, p }, async () => { const r = await Core.readP
 const getToc = (b) => api({ b, toc: 1 }, async () => ({ toc: await Core.getToc(b) }));
 
 /* ---------- තත්ත්වය ---------- */
-let BOOKS = [], seq = 0, last = null;
+let BOOKS = [], seq = 0, last = null, drawn = null;
 const state = () => { const u = new URLSearchParams(location.search); return { q: (u.get("q") || "").trim(), b: u.get("b") || "", p: parseInt(u.get("p"), 10) || 0, toc: u.has("toc"), g: u.get("g") || "" }; };
 function href(s) {
   const u = new URLSearchParams();
@@ -47,7 +47,7 @@ function href(s) {
 }
 // ආපසු (back) ගිය විට පිටුවේ සිටි තැනම පෙන්වීමට, එක් එක් පියවරේ scroll තැන history හි තබාගනී
 let restoring = false, timer = 0;
-const keep = () => { clearTimeout(timer); history.replaceState({ y: Math.round(scrollY) }, ""); };
+const keep = () => { clearTimeout(timer); if (document.documentElement.classList.contains("set-lock")) return; history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); };
 const visit = (url) => { keep(); history.pushState(null, "", url); render(true); };
 const go = (s) => visit(href(s));
 const back = async (y) => { clearTimeout(timer); restoring = true; const my = seq + 1; await render(false); if (my !== seq) return; window.scrollTo({ top: y || 0, behavior: "instant" }); requestAnimationFrame(() => { if (my === seq) restoring = false; }); };
@@ -144,7 +144,7 @@ async function contents(s, my) {
 }
 
 async function render(move) {
-  const my = ++seq, s = state(), b = book(s.b);
+  const my = ++seq, s = state(), b = book(s.b); drawn = location.search;
   if (s.b && !b) s.b = "";
   $("libQ").placeholder = L("සොයන්න: හේතු ප්‍රත්‍යය, තදාරම්මණ, hetupaccayo", "Search: hetupaccayo, tadārammaṇa, හේතු ප්‍රත්‍යය");
   $("libQ").setAttribute("aria-label", L("පොත් තුළ සොයන්න", "Search inside the books"));
@@ -175,8 +175,8 @@ $("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $
 document.addEventListener("click", async (e) => {
   const a = e.target.closest("a[data-go], #crumbLib");
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); visit(a.id === "crumbLib" ? location.pathname : a.getAttribute("href")); return; }
-  const c = e.target.closest("[data-copy], [data-copy-from]"); if (!c) return;
-  const text = c.dataset.copy || $(c.dataset.copyFrom).textContent;
+  const c = e.target.closest("[data-copy]"); if (!c) return;
+  const text = c.dataset.copy;
   try { await navigator.clipboard.writeText(text); } catch { window.prompt(L("පිටපත් කරගන්න:", "Copy this:"), text); return; }
   if (!c.dataset.html) c.dataset.html = c.innerHTML;
   c.textContent = L("පිටපත් විය ✓", "Copied ✓"); setTimeout(() => { c.innerHTML = c.dataset.html; }, 1800);
@@ -188,8 +188,12 @@ document.addEventListener("keydown", (e) => {
 });
 history.scrollRestoration = "manual";
 window.addEventListener("scroll", () => { if (restoring) return; clearTimeout(timer); timer = setTimeout(keep, 150); }, { passive: true });
-window.addEventListener("popstate", (e) => back(e.state && e.state.y));
+window.addEventListener("popstate", (e) => {
+  const y = e.state && e.state.y;
+  if (location.search !== drawn) back(y);              // සැකසුම් කවුළුව (#settings, #ai) පමණක් වෙනස් වූයේ නම් පිටුව නැවත සාදන්නේ නැත
+  else if (y != null && !/^#(settings|ai)$/.test(location.hash)) window.scrollTo({ top: y, behavior: "instant" });
+});
 document.addEventListener("languagechange", () => render(false));
 
-Core.getIndex().then((i) => { BOOKS = i.books; return back(history.state && history.state.y); }).then(() => { if (location.hash === "#ai") $("ai").scrollIntoView(); })
+Core.getIndex().then((i) => { BOOKS = i.books; return back(history.state && history.state.y); })
   .catch((e) => { console.error(e); $("libView").innerHTML = '<p class="lib-msg" role="alert">පොත් ලැයිස්තුව පූරණය කළ නොහැකි විය.</p>'; });

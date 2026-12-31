@@ -3,8 +3,7 @@
    ============================================================ */
 .lib [hidden] { display: none !important; }
 .lib .page-head { margin-bottom: 26px; padding-bottom: 22px; }
-.lib-h, .lib-ai h2 { font-family: var(--font-display); color: var(--text-bright); font-size: 1.35rem; line-height: 1.6; margin: 34px 0 14px; }
-.lib-ai h3 { font-family: var(--font-display); color: var(--text-bright); font-size: 1.08rem; margin: 24px 0 8px; }
+.lib-h { font-family: var(--font-display); color: var(--text-bright); font-size: 1.35rem; line-height: 1.6; margin: 34px 0 14px; }
 
 /* බොත්තම් */
 .lib-btn {
@@ -20,7 +19,6 @@
 .lib-go { background: var(--accent-gold); border-color: var(--accent-gold); color: #1a140f; }
 html.light .lib-go { color: #fff; }
 .lib-go:hover { background: var(--accent-gold); filter: brightness(1.08); }
-.lib-link { padding: 0; border: 0; background: none; color: var(--accent-gold); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* සෙවුම */
 .lib-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px) auto; gap: 10px; }
@@ -87,19 +85,6 @@ html.light .lib-go { color: #fff; }
 .lib-toc a:hover { color: var(--accent-gold); }
 .lib-toc span:last-child { flex-shrink: 0; color: var(--text-dim); }
 
-/* AI */
-.lib-ai { max-width: 860px; margin-top: 44px; padding-top: 10px; border-top: 1px solid var(--border-color); scroll-margin-top: 80px; }
-.lib-ai p, .lib-ai li { color: var(--text-muted); line-height: 1.95; }
-.lib-ai b { color: var(--text-bright); }
-.lib-ai a { color: var(--accent-gold); text-underline-offset: 3px; }
-.lib-ai ol, .lib-ai ul { margin: 8px 0; padding-left: 24px; }
-.lib-ai li { margin-bottom: 6px; }
-.lib-addr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
-.lib-addr code { flex: 1 1 260px; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: var(--r-md); background: var(--bg-input); color: var(--text-bright); font-size: .92rem; overflow-wrap: anywhere; }
-.lib-ai details { margin: 10px 0; padding: 4px 18px; border: 1px solid var(--border-color); border-radius: var(--r-lg); background: var(--bg-surface); }
-.lib-ai summary { padding: 10px 0; color: var(--text-bright); font-weight: 700; cursor: pointer; }
-.lib-ai pre { margin: 6px 0 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted); font: 400 .86rem/1.8 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; }
-.lib-note { font-size: .88rem; }
 .lib-msg { padding: 30px 0; color: var(--text-muted); text-align: center; }
 
 @media (max-width: 768px) {
