@@ -2,7 +2,7 @@
    library.js — පොත්ගුල පිටුව: සෙවීම, ප්‍රතිඵල, පිටු කියවීම, පටුන
    buddhistapps.vercel.app මත /api/library භාවිත කරයි (දුරකථනයට වේගවත්).
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
-   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය
+   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය
    ============================================================ */
 import * as Core from "./library-core.js?v=2";
 
@@ -45,7 +45,12 @@ function href(s) {
   if (s.b) u.set("b", s.b); if (s.g) u.set("g", s.g); if (s.p) u.set("p", s.p); if (s.toc) u.set("toc", 1); if (s.q) u.set("q", s.q);
   return location.pathname + (u.size || [...u].length ? "?" + u : "");
 }
-function go(s) { history.pushState(null, "", href(s)); render(true); }
+// ආපසු (back) ගිය විට පිටුවේ සිටි තැනම පෙන්වීමට, එක් එක් පියවරේ scroll තැන history හි තබාගනී
+let restoring = false, timer = 0;
+const keep = () => { clearTimeout(timer); history.replaceState({ y: Math.round(scrollY) }, ""); };
+const visit = (url) => { keep(); history.pushState(null, "", url); render(true); };
+const go = (s) => visit(href(s));
+const back = async (y) => { clearTimeout(timer); restoring = true; const my = seq + 1; await render(false); if (my !== seq) return; window.scrollTo({ top: y || 0, behavior: "instant" }); requestAnimationFrame(() => { if (my === seq) restoring = false; }); };
 
 /* ---------- පෙළ → HTML ---------- */
 function mark(t, r) {
@@ -67,7 +72,7 @@ function textHtml(t, r) {
   flush(); return out.join("");
 }
 const label = (p, n, l) => (l ? esc(l) + (p ? L(`, පිටුව ${p}`, `, page ${p}`) : "") : p ? L(`පිටුව ${p}`, `Page ${p}`) + ` (PDF ${n})` : L(`PDF පිටුව ${n}`, `PDF page ${n}`));
-const size = (b) => (b.pdf ? L(`පිටු ${num(b.pages)}`, `${num(b.pages)} pages`) : L(`කොටස් ${num(b.pages)}`, `${num(b.pages)} sections`));
+const size = (b) => (b.pdf ? L(`පිටු ${num(b.pages)}`, `${num(b.pages)} pages`) : L(`කොටස් ${num(b.pages)}`, `${num(b.pages)} sections`));
 const GROUP_EN = { "අභිධර්ම": "Abhidhamma", "පාළි ව්‍යාකරණ": "Pāli grammar", "ශබ්දකෝෂ": "Dictionaries", "පාළි සාහිත්‍ය": "Pāli literature" };
 const NOTE_EN = { "සංස්කරණය කර අවසන් නැත": "Editing of this text is not finished" };
 const groups = () => [...new Set(BOOKS.map((b) => b.category))].map((g) => [g, L(g, GROUP_EN[g] || g), BOOKS.filter((b) => b.category === g)]);
@@ -75,12 +80,24 @@ const book = (id) => BOOKS.find((b) => b.id === id);
 const pdf = (b, n) => Core.pdfUrl(b, n, ".").replace("./", "");
 
 /* ---------- දර්ශන ---------- */
+const meta = (b) => [b.author, b.year].filter(Boolean).map(esc).join(" · ");
+const noteText = (b) => (b.note ? esc(L(b.note, NOTE_EN[b.note] || b.note)) : "");
 function home() {
-  $("libBooks").innerHTML = groups().map(([, name, list]) => `<h3 class="lib-grp">${esc(name)} <small>${list.length}</small></h3>` + list.map((b) => `<article class="lib-book"><h3>${esc(b.title)}</h3>
-    <p>${[esc(b.author), b.year, size(b)].filter(Boolean).join(" · ")}</p>${b.note ? `<p class="lib-tag">${esc(L(b.note, NOTE_EN[b.note] || b.note))}</p>` : ""}
-    <div><a class="lib-btn" data-go href="${href({ b: b.id, p: b.offset + 1 })}">${L("කියවන්න", "Read")}</a>
-    <a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>
-    ${b.pdf ? `<a class="lib-btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}</div></article>`).join("")).join("");
+  $("libBooks").innerHTML = groups().map(([, name, list]) => `<h3 class="lib-grp">${esc(name)} <small>${list.length}</small></h3><ul class="lib-list">` + list.map((b) => `<li><a data-go href="${href({ b: b.id })}"><span><strong lang="si">${esc(b.title)}</strong>${meta(b) ? `<small>${meta(b)}</small>` : ""}${b.note ? `<small class="lib-tag">${noteText(b)}</small>` : ""}</span></a></li>`).join("") + "</ul>").join("");
+}
+// එක පොතක් පිළිබඳ සියල්ල: කියවීම, පටුන, PDF, මේ පොත තුළ සෙවීම, මූලාශ්‍රය
+function about(b) {
+  const first = b.offset + 1, src = [b.title, b.author, b.year].filter(Boolean).join(", ") + "\n" + Core.readUrl(b, first).replace(/&p=\d+$/, "");
+  $("libView").innerHTML = `<section class="lib-one" aria-labelledby="oneT"><h1 id="oneT" lang="si">${esc(b.title)}</h1>
+    <p class="lib-meta">${[meta(b), size(b)].filter(Boolean).join(" · ")}</p>${b.note ? `<p class="lib-warn">${noteText(b)}</p>` : ""}
+    <div class="lib-acts"><a class="lib-btn lib-go" data-go href="${href({ b: b.id, p: first })}">${L("කියවන්න", "Read")}</a>
+      <a class="lib-btn" data-go href="${href({ b: b.id, toc: 1 })}">${L("පටුන", "Contents")}</a>
+      ${b.pdf ? `<a class="lib-btn" href="${esc(b.pdf)}" target="_blank" rel="noopener">${L("PDF කියවන්න", "Open PDF")}</a>
+      <a class="lib-btn" href="${esc(b.pdf)}" download>${L("PDF බාගන්න", "Download PDF")}</a>` : ""}
+      <button type="button" class="lib-btn" data-copy="${esc(src)}">${L("මූලාශ්‍රය පිටපත් කරන්න", "Copy source")}</button></div>
+    <form class="lib-in" id="libIn" role="search"><label for="libInQ">${L("මේ පොත තුළ සොයන්න", "Search inside this book")}</label>
+      <div><input type="search" id="libInQ" autocomplete="off" enterkeyhint="search" maxlength="200"><button type="submit" class="lib-btn">${L("සොයන්න", "Search")}</button></div></form></section>`;
+  $("libIn").onsubmit = (e) => { e.preventDefault(); const q = $("libInQ").value.trim(); if (q) go({ b: b.id, q }); };
 }
 const noteOf = (id) => { const n = (book(id) || {}).note; return n ? `<small class="lib-tag">${esc(L(n, NOTE_EN[n] || n))}</small>` : ""; };
 const hitHtml = (h, r, q) => `<li><a data-go href="${href({ b: h.book, p: h.page, q })}"><strong>${esc(h.title)}</strong>${noteOf(h.book)}
@@ -134,17 +151,19 @@ async function render(move) {
   $("libGo").textContent = L("සොයන්න", "Search");
   $("libBook").setAttribute("aria-label", L("පොත", "Book"));
   $("libBook").innerHTML = `<option value="">${L("සියලු පොත්", "All books")}</option>` + groups().map(([g, name, list]) => `<optgroup label="${esc(name)}">${list.length > 1 ? `<option value="g:${esc(g)}">${esc(name)}: ${L("සියල්ල", "all")}</option>` : ""}${list.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
-  $("libBook").value = s.b || (s.g && "g:" + s.g) || ""; $("libQ").value = s.q;
+  const one = b && !s.p && !s.toc && !s.q;               // පොතේ පිටුව: ඉහළ සෙවුම සියලු පොත් සඳහා
+  $("libBook").value = (!one && s.b) || (s.g && "g:" + s.g) || ""; $("libQ").value = s.q;
   $("libLede").textContent = L(`පොත් ${BOOKS.length}ක් තුළ සිංහලෙන් හෝ පාළියෙන් සොයන්න, කියවන්න, AI එකකින් අසන්න.`, `Search ${BOOKS.length} books in Sinhala or Pāli, read them, or ask them through an AI.`);
   const isHome = !s.q && !s.b;
   $("libHome").hidden = !isHome; $("libHead").hidden = !isHome;
-  $("crumbMore").innerHTML = b ? `<span class="sep">/</span> <span aria-current="page">${esc(b.title)}</span>` : "";
+  $("crumbMore").innerHTML = b ? `<span class="sep">/</span> ${one ? `<span aria-current="page">${esc(b.title)}</span>` : `<a data-go href="${href({ b: b.id })}">${esc(b.title)}</a>`}` : "";
   home(); if (isHome) $("libView").innerHTML = "";
-  if (move) window.scrollTo(0, 0);
+  if (move) { restoring = false; window.scrollTo({ top: 0, behavior: "instant" }); }
   try {
     if (b && s.p) await reader(s, my);
-    else if (b && (s.toc || !s.q)) await contents(s, my);
+    else if (b && s.toc) await contents(s, my);
     else if (s.q) await results(s, my);
+    else if (b) about(b);
   } catch (e) {
     console.error(e);
     if (my === seq) $("libView").innerHTML = `<p class="lib-msg" role="alert">${L("පූරණය කළ නොහැකි විය. අන්තර්ජාලය බලා නැවත උත්සාහ කරන්න.", "Could not load. Check your connection and try again.")}</p>`;
@@ -152,10 +171,10 @@ async function render(move) {
 }
 
 /* ---------- සිදුවීම් ---------- */
-$("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("libQ").value.trim(), b = $("libBook").value; $("libQ").blur(); const f = isG(b) ? { g: b.slice(2) } : { b }; if (q) go({ q, ...f }); else if (b && !f.g) go({ b, toc: 1 }); else go({}); });
+$("libForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("libQ").value.trim(), b = $("libBook").value; $("libQ").blur(); const f = isG(b) ? { g: b.slice(2) } : { b }; if (q) go({ q, ...f }); else if (b && !f.g) go({ b }); else go({}); });
 document.addEventListener("click", async (e) => {
   const a = e.target.closest("a[data-go], #crumbLib");
-  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); history.pushState(null, "", a.id === "crumbLib" ? location.pathname : a.getAttribute("href")); render(true); return; }
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); visit(a.id === "crumbLib" ? location.pathname : a.getAttribute("href")); return; }
   const c = e.target.closest("[data-copy], [data-copy-from]"); if (!c) return;
   const text = c.dataset.copy || $(c.dataset.copyFrom).textContent;
   try { await navigator.clipboard.writeText(text); } catch { window.prompt(L("පිටපත් කරගන්න:", "Copy this:"), text); return; }
@@ -167,8 +186,10 @@ document.addEventListener("keydown", (e) => {
   const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, b = book(s.b);
   if (d && b && s.p + d >= 1 && s.p + d <= b.pages) go({ b: s.b, p: s.p + d, q: s.q });
 });
-window.addEventListener("popstate", () => render(false));
+history.scrollRestoration = "manual";
+window.addEventListener("scroll", () => { if (restoring) return; clearTimeout(timer); timer = setTimeout(keep, 150); }, { passive: true });
+window.addEventListener("popstate", (e) => back(e.state && e.state.y));
 document.addEventListener("languagechange", () => render(false));
 
-Core.getIndex().then((i) => { BOOKS = i.books; return render(false); }).then(() => { if (location.hash === "#ai") $("ai").scrollIntoView(); })
+Core.getIndex().then((i) => { BOOKS = i.books; return back(history.state && history.state.y); }).then(() => { if (location.hash === "#ai") $("ai").scrollIntoView(); })
   .catch((e) => { console.error(e); $("libView").innerHTML = '<p class="lib-msg" role="alert">පොත් ලැයිස්තුව පූරණය කළ නොහැකි විය.</p>'; });

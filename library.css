@@ -26,15 +26,16 @@ html.light .lib-go { color: #fff; }
 .lib-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px) auto; gap: 10px; }
 .lib-q { position: relative; }
 .lib-q svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
-.lib-q input, .lib-search select, .lib-pg input {
+.lib-q input, .lib-search select, .lib-pg input, .lib-in input {
   width: 100%; height: 50px;
   border: 1px solid var(--border-light); border-radius: var(--r-md);
   background: var(--bg-input); color: var(--text-bright);
   font: 400 1rem/1.5 var(--font-ui);
 }
 .lib-q input { padding: 0 14px 0 44px; }
+.lib-in input { padding: 0 14px; }
 .lib-search select { padding: 0 12px; text-overflow: ellipsis; }
-.lib-q input:focus, .lib-search select:focus, .lib-pg input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lib-q input:focus, .lib-search select:focus, .lib-pg input:focus, .lib-in input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ප්‍රතිඵල */
 .lib-sum { margin: 22px 0 12px; color: var(--text-muted); }
@@ -48,12 +49,23 @@ html.light .lib-go { color: #fff; }
 .lib mark { padding: 0 2px; border-radius: 4px; background: var(--accent-ring); color: var(--text-bright); }
 .lib-more { display: flex; justify-content: center; }
 
-/* පොත් */
-.lib-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
-.lib-book { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--border-color); border-radius: var(--r-lg); background: var(--bg-surface); }
-.lib-book h3 { margin: 0; font-family: var(--font-display); font-size: 1.06rem; line-height: 1.6; color: var(--text-bright); }
-.lib-book p { margin: 0 0 12px; color: var(--text-muted); font-size: .9rem; line-height: 1.75; }
-.lib-book div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+/* පොත් ලැයිස්තුව */
+.lib-list { margin: 0; padding: 0; list-style: none; }
+.lib-list a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 9px 6px; border-bottom: 1px solid var(--border-color); color: var(--text-main); text-decoration: none; transition: background .2s; }
+.lib-list a::after { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin-right: 4px; border: solid var(--text-dim); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.lib-list a:hover { background: var(--bg-hover); }
+.lib-list a:hover::after { border-color: var(--accent-gold); }
+.lib-list a:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
+.lib-list strong { display: block; color: var(--text-bright); font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; line-height: 1.6; }
+.lib-list small { display: block; color: var(--text-muted); font-size: .85rem; line-height: 1.65; }
+
+/* එක පොතක් */
+.lib-one { max-width: 800px; padding: 26px 0 10px; }
+.lib-one h1 { margin: 0 0 6px; color: var(--text-bright); font-family: var(--font-display); font-size: clamp(1.35rem, 4.6vw, 1.8rem); line-height: 1.6; }
+.lib-meta { margin: 0 0 16px; color: var(--text-muted); line-height: 1.8; }
+.lib-in { margin: 26px 0 0; }
+.lib-in label { display: block; margin-bottom: 8px; color: var(--text-bright); font-weight: 600; line-height: 1.7; }
+.lib-in div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 
 /* කියවනය */
 .lib-bar { position: sticky; top: 70px; z-index: 20; display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 10px 0; background: var(--bg-main); border-bottom: 1px solid var(--border-color); }
@@ -104,7 +116,7 @@ html.light .lib-go { color: #fff; }
 @media print { .lib-search, .lib-bar, .lib .crumbs { display: none; } }
 
 /* කාණ්ඩ, ශබ්දකෝෂ අරුත්, සංස්කාරක සටහන් */
-.lib-grp { grid-column: 1 / -1; margin: 14px 0 0; font-size: 1.12rem; color: var(--accent-gold); }
+.lib-grp { margin: 26px 0 4px; font-size: 1.12rem; color: var(--accent-gold); }
 .lib-grp small { color: var(--text-dim); font-weight: 500; }
 .lib-tag { color: var(--accent-gold) !important; font-size: .85rem; }
 .lib-dict { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); border-radius: 12px; }
