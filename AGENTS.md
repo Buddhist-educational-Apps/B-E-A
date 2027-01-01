@@ -27,6 +27,8 @@ AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස�
 |---|---|
 | `library.html`, `library.css`, `library.js` | පොත්ගුල පිටුව |
 | `library-core.js` හි `ask`, `askMessage` | "AI එකකින් අසන්න" (`/library?a=ප්‍රශ්නය`, `/api/library?a=`): ප්‍රශ්නයට ගැළපෙන කොටස් තේරීම සහ Gemini/ChatGPT/Claude වෙත අලවන පණිවිඩය. API key නැත. සමාන වචන `SAME` ලැයිස්තුවේ; "බුදුන්ගේ මව → මහාමායා" වැනි ප්‍රශ්න `FACTS` හි; කොටස් 12කදී පණිවිඩය අකුරු 28,000ට අඩු විය යුතුය |
+| `answer-pdf.js` | AI පිළිතුරු PDF කිරීම (`/library?a#pdf` සහ AI කාඩ්පත දෙකම). පිටු canvas මත ඇඳේ, උඩින් නොපෙනෙන පෙළක් සහ සබැඳි; server එකකට කිසිවක් නොයයි. මෙහි `import` යොදන්න එපා |
+| `api/_pdf.js`, `api/_card.html` | සම්බන්ධ කළ AI සඳහා `library_pdf` මෙවලම සහ එහි කාඩ්පත (MCP Apps). කාඩ්පත වෙනස් කළ විට `URI` හි අංකය (pdf-v1) වැඩි කරන්න |
 | `library-core.js` | සෙවීම සහ කියවීම (පිටුව, `api/library.js`, `api/mcp.js` තුනම භාවිත කරයි) |
 | `books-data/index.json` | `folders`: ෆෝල්ඩර · `books`: පොත් ලැයිස්තුව |
 | `books-data/<id>.json` | පොතක පෙළ සහ පටුන |

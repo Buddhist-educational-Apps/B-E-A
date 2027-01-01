@@ -2,7 +2,7 @@
    library.js — පොත්ගුල පිටුව: සෙවීම, ප්‍රතිඵල, පිටු කියවීම, පටුන
    buddhistapps.vercel.app මත /api/library භාවිත කරයි (දුරකථනයට වේගවත්).
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
-   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය · library?a=ප්‍රශ්නය[&b= | &g=] (AI එකකින් අසන්න)
+   ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය · library?a=ප්‍රශ්නය[&b= | &g=] (AI එකකින් අසන්න) · library?a#pdf (පිළිතුර PDF කිරීම)
    ============================================================ */
 import * as Core from "./library-core.js?v=6";
 
@@ -158,7 +158,7 @@ async function asking(s, my) {
   const v = $("libView"), f = s.b || (s.g && "g:" + s.g);
   if (!s.a) {
     v.innerHTML = `<ol class="lib-how"><li>${L("ඔබේ ප්‍රශ්නය සාමාන්‍ය සිංහලෙන් ලියන්න.", "Write your question in Sinhala, in your own words.")}</li><li>${L("පොත්ගුල ඊට ගැළපෙන කොටස් සොයා පෙන්වයි.", "The library finds the passages that fit it.")}</li><li>${L("Gemini, ChatGPT හෝ Claude ඔබා, විවෘත වන කොටුවේ අලවා (Paste) යවන්න. පිළිතුර ලැබෙන්නේ ඒ කොටස්වලින්, පොත සහ සබැඳිය සමඟයි.", "Press Gemini, ChatGPT or Claude, paste into the box that opens and send. The answer comes from those passages, with the book and link.")}</li></ol>
-      <p class="lib-meta">${L("උදාහරණ", "Examples")}:</p><ul class="lib-ex">${EXAMPLES.map((q) => `<li><a data-go lang="si" href="${href({ a: q, b: s.b, g: s.g })}">${q}</a></li>`).join("")}</ul>`; return;
+      <p class="lib-meta">${L("උදාහරණ", "Examples")}:</p><ul class="lib-ex">${EXAMPLES.map((q) => `<li><a data-go lang="si" href="${href({ a: q, b: s.b, g: s.g })}">${q}</a></li>`).join("")}</ul>`; answers(v, "", () => []); return;
   }
   v.innerHTML = `<p class="lib-msg" role="status">${L("ප්‍රශ්නයට ගැළපෙන කොටස් සොයමින්…", "Finding the passages…")}</p>`;
   const r = await getAsk(s.a, f); if (my !== seq) return;
@@ -169,18 +169,82 @@ async function asking(s, my) {
     <p class="lib-meta">${L("AI එකට යවන්නේ ලකුණු කළ කොටස් පමණයි. අවශ්‍ය නැති ඒවා ඉවත් කරන්න.", "Only the ticked passages go to the AI. Untick what you do not need.")}</p>
     <ul class="lib-src-list">${r.hits.map((h, i) => `<li><label><input type="checkbox" data-hit="${i}"${h.use ? " checked" : ""}><span><strong lang="si">${esc(h.title)}</strong>${noteOf(h.book)}<small>${label(h.printed, h.page, h.label)}${h.chapter ? " · " + esc(h.chapter) : ""}</small></span></label>
       <details><summary>${L("කියවන්න", "Read")}</summary><p lang="si">${esc(h.text)}</p><a data-go href="${href({ b: h.book, p: h.page })}">${L("පොතේ මේ තැනට යන්න", "Open in the book")}</a></details></li>`).join("")}</ul>
-    <div class="lib-ai" role="group" aria-labelledby="aiSay"><p id="aiSay" role="status"></p><div>${AIS.map(([n, u]) => `<a class="lib-btn lib-go" data-ai="${n}" href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("")}<button type="button" class="lib-btn" data-ai="">${L("පිටපත් කරන්න", "Copy")}</button></div></div>`;
+    <div class="lib-ai" role="group" aria-labelledby="aiSay"><p id="aiSay" role="status"></p><div>${AIS.map(([n, u]) => `<a class="lib-btn lib-go" data-ai="${n}" href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("")}<button type="button" class="lib-btn" data-ai="">${L("පිටපත් කරන්න", "Copy")}</button><button type="button" class="lib-btn" data-pdf>${L("පිළිතුර PDF කරන්න", "Answer to PDF")}</button></div></div>`;
   const box = v.querySelector(".lib-ai"), picked = () => [...v.querySelectorAll("[data-hit]:checked")].map((x) => r.hits[+x.dataset.hit]), say = (t) => { $("aiSay").textContent = t; };
   const count = () => { const n = picked().length; box.classList.remove("done"); say(n ? L(`ප්‍රශ්නය සහ කොටස් ${n} සමඟ අසන්න:`, `Ask with ${n} ${n === 1 ? "passage" : "passages"}:`) : L("අඩුම තරමින් එක් කොටසක් ලකුණු කරන්න.", "Tick at least one passage.")); box.querySelectorAll("[data-ai]").forEach((x) => { x.setAttribute("aria-disabled", String(!n)); x.tabIndex = n ? 0 : -1; }); };
   v.querySelector(".lib-src-list").onchange = count; count();
+  const A = answers(v, s.a, () => picked().map((h, i) => ({ n: i + 1, text: Core.cite({ ...h, title: h.title }, { l: h.label, p: h.printed, n: h.page }), url: Core.readUrl({ id: h.book }, h.page), note: h.note || "" })));
   box.onclick = async (e) => {
+    if (e.target.closest("[data-pdf]")) { A.show(); return; }
     const x = e.target.closest("[data-ai]"); if (!x) return; const h = picked(); if (!h.length) { e.preventDefault(); return; }
-    const t = Core.askMessage(s.a, h), n = x.dataset.ai, fine = () => { box.classList.add("done"); say(n ? L(`✓ පිටපත් විය. ${n} කොටුවේ අලවා (Paste) යවන්න.`, `✓ Copied. Paste it into ${n} and send.`) : L("✓ පිටපත් විය. ඕනෑම AI එකක අලවා (Paste) යවන්න.", "✓ Copied. Paste it into any AI and send.")); };
+    A.sent(); const t = Core.askMessage(s.a, h), n = x.dataset.ai, fine = () => { box.classList.add("done"); say(n ? L(`✓ පිටපත් විය. ${n} කොටුවේ අලවා (Paste) යවන්න.`, `✓ Copied. Paste it into ${n} and send.`) : L("✓ පිටපත් විය. ඕනෑම AI එකක අලවා (Paste) යවන්න.", "✓ Copied. Paste it into any AI and send.")); };
     if (copyNow(t)) return fine();                     // පිටපත් කිරීම සැණින් සිදු වන නිසා සබැඳිය සාමාන්‍ය ලෙස අලුත් tab එකක විවෘත වේ
     e.preventDefault();
     try { await navigator.clipboard.writeText(t); fine(); if (n) window.open(x.href, "_blank", "noopener"); }
     catch { window.prompt(L("පිටපත් කරගන්න:", "Copy this:"), t); }
   };
+}
+/* ---------- පිළිතුර PDF එකකට: AI එකෙන් පිටපත් කළ පිළිතුරු අලවා එක PDF එකක් (answer-pdf.js). පිළිතුරු රැඳෙන්නේ මේ උපාංගයේ localStorage හි පමණි ---------- */
+const DRAFT = "bea_answers", pdfKit = () => import("./answer-pdf.js?v=1");
+let draft = []; try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (Array.isArray(d)) draft = d.filter((x) => x && typeof x.a === "string").slice(-40); } catch { /* හිස් */ }
+const saveDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(draft.filter((x) => x.a.trim() || x.src.length))); } catch { /* ඉඩ නැත */ } };
+const auto = (t) => { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 420) + "px"; };
+/** පිටපත් කළ දේ: තේරූ පිටුවකින් නම් (HTML) මාතෘකා, ලැයිස්තු, වගු රැකෙන සේ Markdown කරයි; AI එකේ Copy බොත්තමේ Markdown එලෙසම */
+const pasted = async (html, plain) => (html && /<(h[1-6]|li|table|strong|b|blockquote)[\s>]/i.test(html) && !/\*\*\S|^\s*#{1,6}\s|^\s*\|?\s*:?-{3,}/m.test(plain) ? (await pdfKit()).htmlToMd(html) || plain : plain);
+function answers(v, q, sources) {
+  draft = draft.filter((x) => x.a.trim() || (q && x.q === q));
+  let cur = q && draft.find((x) => x.q === q); if (!cur) { draft.forEach((x) => { if (x.made) x.on = false; }); cur = { q, a: "", src: [], on: true }; draft.push(cur); }
+  let open = cur, busy = false, made = null; const canFile = (() => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } })();
+  v.insertAdjacentHTML("beforeend", `<section class="lib-ans" id="libAns" aria-labelledby="ansT"><h2 class="lib-h" id="ansT">${L("පිළිතුර PDF එකකට", "Answer to PDF")}</h2>
+    <p class="lib-meta">${L("Gemini, ChatGPT හෝ Claude දුන් පිළිතුර එහි පිටපත් (Copy) බොත්තමෙන් පිටපත් කර මෙහි අලවන්න. ප්‍රශ්න කිහිපයක් එකම PDF එකකට දැමිය හැක. පිළිතුරු මේ උපාංගයෙන් පිටතට නොයයි.", "Copy the answer with the Copy button in Gemini, ChatGPT or Claude and paste it here. Several questions can go in one PDF. The answers stay on this device.")}</p>
+    <div id="ansList"></div><div class="lib-acts"><button type="button" class="lib-btn lib-go" data-act="make">${L("PDF බාගන්න", "Download PDF")}</button><button type="button" class="lib-btn" data-act="share" hidden>${L("බෙදාගන්න", "Share")}</button><button type="button" class="lib-btn" data-act="add">${L("+ තවත් ප්‍රශ්නයක්", "+ Another question")}</button></div><p class="lib-ans-say" id="ansSay" role="status"></p></section>`);
+  const box = $("libAns"), list = $("ansList"), say = (t, bad) => { $("ansSay").textContent = t; $("ansSay").classList.toggle("bad", !!bad); }, chosen = () => draft.filter((x) => x.on && x.a.trim());
+  const buttons = () => { box.querySelector('[data-act="make"]').disabled = busy || !chosen().length; box.querySelector('[data-act="share"]').hidden = !made || !canFile || busy; const t = list.querySelector(".ans-title"); if (t) t.hidden = chosen().length < 2; };
+  const changed = () => { made = null; saveDraft(); buttons(); };
+  const draw = () => {
+    list.innerHTML = draft.map((x, i) => (x === open
+      ? `<div class="ans open" data-i="${i}"><label>${L("ප්‍රශ්නය", "Question")}<textarea rows="1" class="ans-q" maxlength="500" placeholder="${L("PDF එකේ මාතෘකාව වන්නේ මෙයයි", "This becomes the heading")}">${esc(x.q)}</textarea></label>
+        <label>${L("AI එකේ පිළිතුර", "The AI’s answer")}<textarea rows="5" class="ans-a" placeholder="${L("පිළිතුර මෙහි අලවන්න", "Paste the answer here")}">${esc(x.a)}</textarea></label>
+        <div class="ans-row">${navigator.clipboard && navigator.clipboard.readText ? `<button type="button" class="lib-btn" data-act="paste">${L("අලවන්න", "Paste")}</button>` : ""}${draft.length > 1 || x.a ? `<button type="button" class="lib-btn" data-act="drop">${L("ඉවත් කරන්න", "Remove")}</button>` : ""}</div></div>`
+      : `<div class="ans" data-i="${i}"><label><input type="checkbox"${x.on ? " checked" : ""}><span>${esc(x.q || L("මාතෘකාවක් නැති පිළිතුරක්", "Answer without a question"))}</span></label><button type="button" class="lib-btn" data-act="edit">${L("විවෘත කරන්න", "Open")}</button></div>`)).join("")
+      + `<label class="ans-title" hidden>${L("PDF එකේ මාතෘකාව (කැමති නම්)", "Title of the PDF (optional)")}<input type="text" id="ansName" maxlength="120" value="${esc(name)}" placeholder="${L("ප්‍රශ්න හා පිළිතුරු", "Questions and answers")}"></label>`;
+    list.querySelectorAll("textarea").forEach(auto); buttons();
+  };
+  let name = ""; const put = (t) => { open.a = t; const a = list.querySelector(".ans-a"); a.value = t; auto(a); changed(); say(""); };
+  list.oninput = (e) => { const t = e.target; if (t.id === "ansName") { name = t.value; made = null; buttons(); return; } if (t.type === "checkbox") { draft[+t.closest(".ans").dataset.i].on = t.checked; changed(); return; } if (t.classList.contains("ans-q")) open.q = t.value.replace(/\n/g, " "); else open.a = t.value; auto(t); say(""); changed(); };
+  list.addEventListener("paste", async (e) => { const t = e.target, d = e.clipboardData; if (!t.classList.contains("ans-a") || !d) return; const html = d.getData("text/html"), plain = d.getData("text/plain"); if (!html) return; e.preventDefault(); const md = await pasted(html, plain); t.setRangeText(md, t.selectionStart, t.selectionEnd, "end"); put(t.value); });
+  box.onclick = async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b || busy) return; const act = b.dataset.act, i = b.closest(".ans") && +b.closest(".ans").dataset.i;
+    if (act === "edit") { open = draft[i]; open.on = true; draw(); list.querySelector(".ans-a").focus(); }
+    else if (act === "drop") { draft.splice(i, 1); if (!draft.length) draft.push({ q: "", a: "", src: [], on: true }); open = draft[draft.length - 1]; changed(); draw(); }
+    else if (act === "add") { if (!open.a.trim()) { say(L("මුලින් මේ ප්‍රශ්නයේ පිළිතුර අලවන්න.", "Paste the answer to this question first."), 1); list.querySelector(".ans-a").focus(); return; } open = { q: "", a: "", src: [], on: true }; draft.push(open); draw(); list.querySelector(".ans-q").focus(); }
+    else if (act === "paste") {
+      try {
+        let html = "", plain = ""; if (navigator.clipboard.read) { for (const it of await navigator.clipboard.read()) { if (it.types.includes("text/html")) html = await (await it.getType("text/html")).text(); if (it.types.includes("text/plain")) plain = await (await it.getType("text/plain")).text(); } } else plain = await navigator.clipboard.readText();
+        const t = (await pasted(html, plain)).trim(); if (!t) say(L("පිටපත් කළ පෙළක් හමු නොවුණා. AI එකේ පිළිතුර යටින් ඇති පිටපත් (Copy) බොත්තම ඔබා එන්න.", "Nothing was copied. Press Copy under the AI’s answer first."), 1);
+        else if (t.startsWith("පහත ප්‍රශ්නයට, මෙහි දී ඇති")) say(L("මෙය ඔබ AI එකට යැවූ ප්‍රශ්නයයි. AI එකේ පිළිතුර පිටපත් කරගෙන එන්න.", "This is the question you sent to the AI. Copy its answer instead."), 1); else put(t);
+      } catch { say(L("කොටුව මත ඇඟිල්ල තද කර අල්ලාගෙන සිට Paste (අලවන්න) තෝරන්න.", "Press and hold in the box, then choose Paste."), 1); list.querySelector(".ans-a").focus(); }
+    } else if (act === "share") { try { await navigator.share({ files: [new File([made.blob], made.name, { type: "application/pdf" })], title: made.title }); } catch (x) { if (x.name !== "AbortError") say(L("බෙදාගත නොහැකි විය. බාගත් PDF එක යවන්න.", "Could not share. Send the downloaded PDF instead."), 1); } }
+    else if (act === "make") {
+      const items = chosen(); if (!items.length) return; busy = true; buttons(); say(L("PDF එක සකසමින්…", "Making the PDF…"));
+      try {
+        if (!cur.src.length && /\[මූ\s*\d/.test(cur.a)) cur.src = sources();
+        const kit = await pdfKit(), all = items.map((x) => x.q + x.a).join(" "); made = await kit.build({ title: items.length > 1 ? name : "", items, en: !/[\u0d80-\u0dff]/.test(all) }, { onPage: (c, n) => say(L(`පිටුව ${n} සකසමින්…`, `Making page ${n}…`)) });
+        const a = document.createElement("a"), u = URL.createObjectURL(made.blob); a.href = u; a.download = made.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+        items.forEach((x) => { x.made = 1; }); saveDraft(); say(L(`✓ PDF එක බාගත විය: පිටු ${made.pages}. දුරකථනයේ නම් Downloads තුළ බලන්න.`, `✓ PDF downloaded: ${made.pages} ${made.pages === 1 ? "page" : "pages"}. Look in Downloads.`));
+      } catch (x) { console.error(x); made = null; say(L("PDF එක සෑදිය නොහැකි විය. නැවත උත්සාහ කරන්න.", "Could not make the PDF. Try again."), 1); }
+      busy = false; buttons();
+    }
+  };
+  draw(); const show = () => { box.scrollIntoView({ behavior: "smooth", block: "start" }); list.querySelector(".ans-a").focus({ preventScroll: true }); };
+  if (location.hash === "#pdf") requestAnimationFrame(() => box.scrollIntoView({ behavior: "instant", block: "start" }));
+  return { show, sent: () => { cur.src = sources(); cur.a = cur.a || ""; saveDraft(); } };
+}
+/** AI ඇප් එකේ PDF කාඩ්පතෙන් (api/_card.html) එන සබැඳිය: library?a#pdf=<deflate+base64url>. # කොටස server එකට නොයයි */
+async function fromCard() {
+  const m = location.hash.match(/^#pdf=([\w-]+)/); if (!m) return;
+  try { const u = Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), d = JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate"))).text()); draft.forEach((x) => { x.on = false; }); for (const x of d.items.slice(0, 20)) { const e = { q: String(x.q || ""), a: String(x.a || ""), src: Array.isArray(x.src) ? x.src : [], on: true }; draft = draft.filter((y) => y.q !== e.q || y.a !== e.a); draft.push(e); } saveDraft(); } catch (e) { console.error(e); }
+  history.replaceState(history.state, "", location.pathname + "?a#pdf");
 }
 async function reader(s, my) {
   const b = book(s.b), n = Math.max(1, Math.min(s.p, b.pages)), v = $("libView");
@@ -285,5 +349,5 @@ window.addEventListener("popstate", (e) => {
 });
 document.addEventListener("languagechange", () => render(false));
 
-Core.getIndex().then((i) => { IX = i; BOOKS = [...i.books, ...(i.files || []).map((x) => ({ ...x, file: 1, offset: 0 }))]; FOLDERS = i.folders || []; return back(history.state && history.state.y); })
+Core.getIndex().then((i) => { IX = i; BOOKS = [...i.books, ...(i.files || []).map((x) => ({ ...x, file: 1, offset: 0 }))]; FOLDERS = i.folders || []; return fromCard().then(() => back(history.state && history.state.y)); })
   .catch((e) => { console.error(e); $("libView").innerHTML = '<p class="lib-msg" role="alert">පොත් ලැයිස්තුව පූරණය කළ නොහැකි විය.</p>'; });

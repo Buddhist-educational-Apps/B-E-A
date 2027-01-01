@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>පොත්ගුල PDF</title>
+<style>
+:root { --bg: #FFFFFF; --fg: #221A16; --mu: #6B6058; --ln: #DDD4C9; --ac: #A4500C; --on: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #1D1917; --fg: #F2EAE0; --mu: #B8AB9C; --ln: #453C34; --ac: #F4B740; --on: #1A140F; } }
+:root[data-theme=dark] { --bg: #1D1917; --fg: #F2EAE0; --mu: #B8AB9C; --ln: #453C34; --ac: #F4B740; --on: #1A140F; }
+* { box-sizing: border-box; } html { background: transparent; }
+body { margin: 0; padding: 12px; font-family: 'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', serif; color: var(--fg); }
+main { max-width: 640px; margin: 0 auto; background: var(--bg); border: 1px solid var(--ln); border-radius: 14px; padding: 16px; }
+h1 { font-size: 1.05rem; margin: 0; line-height: 1.6; overflow-wrap: anywhere; } small { color: var(--mu); }
+#pg { display: flex; gap: 8px; margin: 12px 0; } #pg canvas { width: calc((100% - 16px) / 3); height: auto; border: 1px solid var(--ln); border-radius: 4px; }
+button { font: inherit; font-weight: 700; width: 100%; min-height: 46px; border: 0; border-radius: 10px; background: var(--ac); color: var(--on); cursor: pointer; } button:disabled { opacity: .55; cursor: default; } button:focus-visible { outline: 3px solid var(--mu); outline-offset: 2px; }
+#st { margin: 10px 0 0; font-size: .92rem; color: var(--mu); line-height: 1.7; } #st.bad { color: var(--ac); font-weight: 700; }
+</style>
+</head>
+<body>
+<main><h1 id="t">පොත්ගුල PDF</h1><small>බෞද්ධ ධර්ම පුස්තකාලය · <span id="n">PDF</span></small>
+<div id="pg"></div><button type="button" id="go" disabled>PDF බාගන්න</button><p id="st" role="status">සූදානම් වෙමින්…</p></main>
+<script type="module">
+/*@@KIT@@*/
+/* library_pdf කාඩ්පත: AI ඇප් එක තුළ iframe එකක් (MCP Apps, 2026-01-26). PDF එක සෑදෙන්නේ පරිශීලකයාගේ උපාංගයේමයි. */
+const $ = (id) => document.getElementById(id), SITE = "@@SITE@@", wait = new Map(); let caps = {}, input = {}, made = null, data = null, busy = false, id = 0;
+const say = (t, bad) => { $("st").textContent = t; $("st").className = bad ? "bad" : ""; size(); };
+const post = (m) => window.parent.postMessage({ jsonrpc: "2.0", ...m }, "*");
+const req = (method, params) => new Promise((ok, no) => { const n = ++id; wait.set(n, { ok, no }); post({ id: n, method, params }); });
+function size() { post({ method: "ui/notifications/size-changed", params: { width: Math.ceil(document.documentElement.getBoundingClientRect().width), height: Math.ceil(document.body.getBoundingClientRect().height) } }); }
+const theme = (c) => { if (c && c.theme) document.documentElement.dataset.theme = c.theme; };
+const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+async function pack(o) { const u = new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()); let t = ""; u.forEach((c) => { t += String.fromCharCode(c); }); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+async function make(d) {
+  if (busy) return; busy = true; data = d; made = null; $("go").disabled = true; $("pg").textContent = ""; $("t").textContent = d.title || d.items[0].q || "පොත්ගුල PDF"; say("PDF එක සකසමින්…");
+  try {
+    made = await build(d, { onPage: (c, n) => { if (n > 3) return; const k = document.createElement("canvas"); k.width = 380; k.height = Math.round(380 * c.height / c.width); const x = k.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, k.width, k.height); k.setAttribute("role", "img"); k.setAttribute("aria-label", `${n} වන පිටුව`); $("pg").append(k); } });
+    $("n").textContent = `පිටු ${made.pages}`; $("go").textContent = caps.downloadFile ? "PDF බාගන්න" : "පොත්ගුලෙන් බාගන්න"; $("go").disabled = false; say("PDF එක සූදානම්.");
+  } catch (e) { console.error(e); say("PDF එක සෑදිය නොහැකි විය. නැවත ඉල්ලන්න.", 1); }
+  busy = false;
+}
+$("go").onclick = async () => {
+  if (!made || busy) return; busy = true; $("go").disabled = true;
+  try {
+    if (caps.downloadFile) { const r = await req("ui/download-file", { contents: [{ type: "resource", resource: { uri: "file:///" + made.name, mimeType: "application/pdf", blob: await b64(made.blob) } }] }); say(r && r.isError ? "බාගත කිරීම සම්පූර්ණ නොවීය. නැවත උත්සාහ කරන්න." : "✓ බාගත කිරීම ආරම්භ විය.", r && r.isError); }
+    else { const r = await req("ui/open-link", { url: `${SITE}/library?a#pdf=${await pack({ items: data.items })}` }); say(r && r.isError ? "පිටුව විවෘත කළ නොහැකි විය." : "විවෘත වූ පොත්ගුල පිටුවේ “PDF බාගන්න” ඔබන්න.", r && r.isError); }
+  } catch (e) { console.error(e); say("බාගත කළ නොහැකි විය. නැවත උත්සාහ කරන්න.", 1); }
+  busy = false; $("go").disabled = false;
+};
+window.addEventListener("message", (e) => {
+  const m = e.data; if (e.source !== window.parent || !m || m.jsonrpc !== "2.0") return;
+  if (m.method === undefined) { const w = wait.get(m.id); if (w) { wait.delete(m.id); if (m.error) w.no(new Error(m.error.message)); else w.ok(m.result); } return; }
+  const p = m.params || {};
+  if (m.method === "ui/notifications/tool-input") input = p.arguments || {};
+  else if (m.method === "ui/notifications/tool-result") {
+    const s = p.structuredContent || {}; if (p.isError) { say((p.content && p.content[0] && p.content[0].text) || "PDF එක සෑදිය නොහැකි විය.", 1); return; }
+    const items = (input.items || []).map((x, i) => ({ q: String(x.question || ""), a: String(x.answer || ""), src: (s.sources && s.sources[i]) || [] })).filter((x) => x.a.trim());
+    if (items.length) make({ title: items.length > 1 ? String(input.title || "") : "", items, en: !/[\u0d80-\u0dff]/.test(items.map((x) => x.q + x.a).join(" ")) }); else say("පිළිතුරක් නැත.", 1);
+  }
+  else if (m.method === "ui/notifications/tool-cancelled") say("නවත්වන ලදී.", 1);
+  else if (m.method === "ui/notifications/host-context-changed") theme(p);
+  else if (m.id !== undefined) post(m.method === "ping" || m.method === "ui/resource-teardown" ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: "Method not found" } });
+});
+new ResizeObserver(size).observe(document.body);
+req("ui/initialize", { appInfo: { name: "bea-library-pdf", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] }, protocolVersion: "2026-01-26" }).then((r) => { caps = r.hostCapabilities || {}; theme(r.hostContext); post({ method: "ui/notifications/initialized" }); size(); }).catch((e) => { console.error(e); say("AI ඇප් එක සමඟ සම්බන්ධ විය නොහැකි විය.", 1); });
+</script>
+</body>
+</html>
