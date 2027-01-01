@@ -185,7 +185,7 @@ async function asking(s, my) {
   };
 }
 /* ---------- පිළිතුර PDF එකකට: AI එකෙන් පිටපත් කළ පිළිතුරු අලවා එක PDF එකක් (answer-pdf.js). පිළිතුරු රැඳෙන්නේ මේ උපාංගයේ localStorage හි පමණි ---------- */
-const DRAFT = "bea_answers", pdfKit = () => import("./answer-pdf.js?v=1");
+const DRAFT = "bea_answers", pdfKit = () => import("./answer-pdf.js?v=2");
 let draft = []; try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (Array.isArray(d)) draft = d.filter((x) => x && typeof x.a === "string").slice(-40); } catch { /* හිස් */ }
 const saveDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(draft.filter((x) => x.a.trim() || x.src.length))); } catch { /* ඉඩ නැත */ } };
 const auto = (t) => { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 420) + "px"; };

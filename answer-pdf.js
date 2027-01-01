@@ -162,7 +162,8 @@ function pdfPainter(onPage, sc, foot) {
     const h = px * 1.66;
     const row = (r, k) => {
       const ls = r.map((c, i) => wrap(c, px, ws[i], !k)), m = Math.max(...ls.map((l) => l.length)), tall = m * h + 16; let at = 0;
-      if (y + tall > PDF_BOT && tall < (PDF_BOT - PDF_TOP) * .6) { page(); if (k) row(rows[0], 0); }
+      const last = k > 1 && k === rows.length - 2 ? Math.max(...rows[k + 1].map((c, i) => wrap(c, px, ws[i]).length)) * h + 16 : 0;   // අවසාන පේළිය තනිව ඊළඟ පිටුවට නොයයි
+      if (y + tall + last > PDF_BOT && tall + last < (PDF_BOT - PDF_TOP) * .6) { page(); if (k) row(rows[0], 0); }
       while (at < m) {
         let q = Math.min(m - at, Math.floor((PDF_BOT - y - 16) / h)); if (q < 1) { page(); if (k) row(rows[0], 0); continue; }
         const H = q * h + 16; let x = PDF_X; ws.forEach((w, i) => { const cw = w + pad * 2; if (!k) { g.fillStyle = PDF_INK.fill; g.fillRect(x, y, cw, H); } g.strokeStyle = PDF_INK.line; g.lineWidth = 1.5; g.strokeRect(x, y, cw, H); for (let j = 0; j < q; j++) if (ls[i][at + j]) line(ls[i][at + j], x + pad, y + 8 + j * h + h * .7, px, k ? "" : PDF_INK.head, !k); x += cw; }); y += H; at += q; if (at < m) { page(); if (k) row(rows[0], 0); }
