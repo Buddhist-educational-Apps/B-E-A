@@ -113,6 +113,17 @@ function list(id) {
     + subs(id).map((x) => `<li><a class="row-f" data-go href="${href({ f: x.id })}">${ICON.folder}<span><strong>${esc(fname(x))}</strong><small>${nBooks(inside(x.id).length)}</small></span></a></li>`).join("")
     + direct(id).map((b) => `<li><a data-go href="${href({ b: b.id })}">${b.pdf ? ICON.pdf : ICON.text}<span><strong lang="si">${esc(b.title)}</strong>${meta(b) ? `<small>${meta(b)}</small>` : ""}${b.note ? `<small class="lib-tag">${noteText(b)}</small>` : ""}</span></a></li>`).join("") + "</ul>";
 }
+/** පොත් ගණන: index.json හි ඇති දෙයින්ම ගණනය වේ. මුළු ගණන, කියවා සෙවිය හැකි ගණන, PDF පමණක් ඇති ගණන; තට්ටු කළ විට ෆෝල්ඩර අනුව */
+function counts() {
+  const c = (a) => { const p = a.filter((b) => b.file).length; return [a.length, a.length - p, p]; }, all = c(BOOKS), loose = direct(""), old = BOOKS.filter((b) => b.alt).length;
+  const tr = (name, a, d = 0) => `<tr${d ? ' class="sub"' : ""}><th scope="row">${name}</th>${c(a).map((n) => `<td>${n ? num(n) : "–"}</td>`).join("")}</tr>`;
+  const rows = (id, d) => subs(id).map((f) => tr(`<a data-go href="${href({ f: f.id })}">${esc(fname(f))}</a>`, inside(f.id), d) + rows(f.id, d + 1)).join("");
+  const el = $("libCount"); el.hidden = false;
+  el.firstElementChild.innerHTML = `<span><strong>${L(`මුළු පොත් ${num(all[0])}`, `${num(all[0])} books in all`)}</strong><small><i>${L(`කියවීමට සහ සෙවීමට ${num(all[1])}`, `${num(all[1])} to read and search`)}</i> <i>${L(`PDF පමණක් ${num(all[2])}`, `${num(all[2])} PDF only`)}</i></small></span>`;
+  el.lastElementChild.innerHTML = `<table><thead><tr><th scope="col">${L("ෆෝල්ඩරය", "Folder")}</th><th scope="col">${L("පොත්", "Books")}</th><th scope="col">${L("කියවිය හැකි", "Readable")}</th><th scope="col">${L("PDF පමණක්", "PDF only")}</th></tr></thead>
+    <tbody>${rows("", 0)}${loose.length ? tr(L("ෆෝල්ඩරයක් නැති", "Not in a folder"), loose) : ""}</tbody><tfoot>${tr(L("මුළු ගණන", "Total"), BOOKS)}</tfoot></table>
+    <p>${L("ඇතුළත ෆෝල්ඩරවල ගණන උඩ ෆෝල්ඩරයටත් අයත්.", "A folder’s count includes the folders inside it.")}${old ? " " + L(`සංස්කරණ දෙකක් ඇති පොතක පැරණි පිටපත ද වෙනම ගණන් කර ඇත (${num(old)}).`, `An older copy kept beside its newer edition is counted separately (${num(old)}).`) : ""}</p>`;
+}
 // එක පොතක් පිළිබඳ සියල්ල: කියවීම, පටුන, PDF, මේ පොත තුළ සෙවීම, මූලාශ්‍රය
 function about(b) {
   const first = b.offset + 1, src = [b.title, b.author, b.year].filter(Boolean).join(", ") + "\n" + Core.readUrl(b, first).replace(/&p=\d+$/, "");
@@ -295,7 +306,7 @@ async function render(move) {
   const up = path(b ? b.folder : f ? f.id : "");       // මාර්ගය: පොත්ගුල / ෆෝල්ඩරය / … / පොත
   $("crumbMore").innerHTML = [...up.map((x) => [fname(x), x === f && !b ? "" : href({ f: x.id })]), ...(b ? [[b.title, one ? "" : href({ b: b.id })]] : [])]
     .map(([t, h]) => `<span class="sep">/</span>${h ? `<a data-go href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}`).join("");
-  if (isHome) { list(f ? f.id : ""); $("libView").innerHTML = ""; }
+  if (isHome) { if (!f) counts(); list(f ? f.id : ""); $("libView").innerHTML = ""; }
   if (move) { restoring = false; window.scrollTo({ top: 0, behavior: "instant" }); }
   try {
     if (askOn) await asking(s, my);

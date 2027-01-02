@@ -52,6 +52,8 @@ AI Studio (Build) හෝ වෙනත් AI agent එකකින් සංස�
 
 **PDF පමණක් ඇති පොත් (පෙළ සෙවිය නොහැකි):** `index.json` හි `files` තුළට `{"id", "title", "folder", "pdf", "size", "pages"}` පේළියක් එක් කරන්න. `count` = බාගත කිරීම් ගණන තබන යතුර (Firebase `downloads/<count>`); `books` හි PDF ඇති පොත්වලටත් එය දිය හැක.
 
+පොත්ගුල උඩ "මුළු පොත්" සටහන (`library.js` › `counts`) ගණන් හදන්නේත් මේ `index.json` එකෙන්ය; අතින් වෙනස් කිරීම අවශ්‍ය නැත.
+
 මුල් පිටුවේ "පොත්ගුල" ෆෝල්ඩර ලැයිස්තුව (`data.js` › `renderFolders`) පෙන්වන්නේත් මේ `index.json` එකමයි; එය වෙනම වෙනස් කිරීම අවශ්‍ය නැත.
 
 ## Gemini භාවිතය

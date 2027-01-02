@@ -48,6 +48,30 @@ html.light .lib-go { color: #fff; }
 .lib mark { padding: 0 2px; border-radius: 4px; background: var(--accent-ring); color: var(--text-bright); }
 .lib-more { display: flex; justify-content: center; }
 
+/* පොත් ගණන */
+.lib-count { max-width: 620px; margin: 18px 0 0; border: 1px solid var(--border-color); border-radius: var(--r-md); background: var(--bg-surface); }
+.lib-count summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px; cursor: pointer; list-style: none; border-radius: var(--r-md); }
+.lib-count summary::-webkit-details-marker { display: none; }
+.lib-count summary::after { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--text-dim); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.lib-count[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.lib-count summary:hover { background: var(--bg-hover); }
+.lib-count summary:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
+.lib-count summary span { flex: 1; min-width: 0; }
+.lib-count strong { display: block; color: var(--text-bright); line-height: 1.6; }
+.lib-count small { display: block; color: var(--text-muted); font-size: .88rem; line-height: 1.7; }
+.lib-count i { display: inline-block; margin-right: 16px; font-style: normal; }
+.lib-count div { padding: 0 16px 12px; }
+.lib-count table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.6; }
+.lib-count th, .lib-count td { padding: 7px 0 7px 10px; border-top: 1px solid var(--border-color); color: var(--text-main); font-weight: 500; text-align: right; vertical-align: top; }
+.lib-count th:first-child { padding-left: 0; text-align: left; }
+.lib-count thead th { color: var(--text-muted); font-size: .82rem; }
+.lib-count .sub th { padding-left: 18px; }
+.lib-count tr.sub :is(th, td), .lib-count .sub a { color: var(--text-muted); }
+.lib-count tfoot :is(th, td) { color: var(--text-bright); font-weight: 700; }
+.lib-count a { color: inherit; text-decoration: none; }
+.lib-count a:hover { text-decoration: underline; }
+.lib-count p { margin: 10px 0 0; color: var(--text-dim); font-size: .84rem; line-height: 1.75; }
+
 /* පොත් ලැයිස්තුව */
 .lib-list { margin: 0; padding: 0; list-style: none; }
 .lib-h small { margin-left: 6px; color: var(--text-dim); font: 500 .9rem/1.6 var(--font-ui); }
