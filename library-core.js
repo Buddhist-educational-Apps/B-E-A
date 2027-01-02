@@ -48,7 +48,7 @@ export function cite(b, pg) {
 }
 
 /** තද අකුරු, ශබ්දකෝෂ සලකුණු සහ පිටු සලකුණු නැති පෙළ (සෙවීමට හා උපුටනවලට) */
-export const bare = (t) => String(t).replace(/\*\*|\x02/g, "").replace(/\[පි\. [^\]]{1,7}\] ?/g, "");
+export const bare = (t) => String(t).replace(/\*\*|[\x02\x03\t]/g, "").replace(/\[පි\. [^\]]{1,7}\] ?/g, "");
 
 /* ---------- සෙවුම් හැඩය ----------
    සිංහල සහ පාළි ලිවීමේ වෙනස්කම් නොසලකා හැරේ:
@@ -208,7 +208,7 @@ export async function search(query, { book, group, limit = 10, offset = 0 } = {}
   const empty = { query: raw, total: 0, full: 0, partial: false, terms: [], keys: [], missing: words, hits: [] };
   if (!words.length || (words.length === 1 && words[0].length < 2)) return empty;
 
-  const ix = await getIndex(), ids = ix.books.filter((b) => (!book || b.id === book) && (!group || inGroup(ix, b, group))).map((b) => b.id);
+  const ix = await getIndex(), ids = ix.books.filter((b) => (book ? b.id === book : !b.alt) && (!group || inGroup(ix, b, group))).map((b) => b.id);
   const metas = new Map(ix.books.map((b) => [b.id, b])), sets = await Promise.all(ids.map(getIdx));
   const pages = sets.flatMap((s) => s.m.pages.map((g, i) => ({ m: metas.get(s.id), n: i + 1, p: g[0], l: g[1], c: s.m.ch[g[2]], x: g[3], len: g[6] })));
   const base = []; sets.reduce((n, s, i) => ((base[i] = n), n + s.m.pages.length), 0);
@@ -364,7 +364,7 @@ export async function ask(question, { book, group, limit = 12, size = 1900 } = {
   for (const f of FACTS.split("|")) { const [c, names] = f.split(">"); if (c.split("+").every(has)) terms.push({ w: names.split(",")[0], st: "", fact: 1, v: names.split(",").map((x) => [norm(x), 0]) }); }
   const empty = { question: raw, terms: [], missing: plain, hits: [] };
   if (!terms.length) return empty;
-  const ix = await getIndex(), ids = ix.books.filter((b) => (!book || b.id === book) && (!group || inGroup(ix, b, group))).map((b) => b.id);
+  const ix = await getIndex(), ids = ix.books.filter((b) => (book ? b.id === book : !b.alt) && (!group || inGroup(ix, b, group))).map((b) => b.id);
   const metas = new Map(ix.books.map((b) => [b.id, b])), sets = await Promise.all(ids.map(getIdx)), base = [];
   const N = sets.reduce((n, s, i) => ((base[i] = n), n + s.m.pages.length), 0), avg = sets.reduce((a, s) => a + s.m.pages.reduce((x, p) => x + p[6], 0), 0) / (N || 1);
   const missing = [], P = new Map();

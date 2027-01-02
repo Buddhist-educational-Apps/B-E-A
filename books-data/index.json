@@ -854,6 +854,17 @@
    "ocr": 1
   },
   {
+   "id": "saddharmalankaraya-2",
+   "title": "සද්ධර්මාලංකාරය (සෝදුපත් බැලූ සංස්කරණය)",
+   "author": "ජයබාහු ධර්මකීර්ති හිමි",
+   "year": "2027",
+   "category": "බෞද්ධ කථා",
+   "folder": "gadya",
+   "unit": "section",
+   "pages": 587,
+   "offset": 0
+  },
+  {
    "id": "saddharmalankaraya",
    "title": "සද්ධර්මාලංකාරය",
    "author": "ජයබාහු ධර්මකීර්ති හිමි",
@@ -862,7 +873,9 @@
    "unit": "section",
    "pages": 601,
    "offset": 0,
-   "ocr": 1
+   "ocr": 1,
+   "alt": 1,
+   "note": "පැරණි පිටපත, පාඨාන්තර සටහන් සමඟ. සෙවීමේදී පෙන්වන්නේ සෝදුපත් බැලූ සංස්කරණයයි"
   },
   {
    "id": "saddharma-ratnakaraya",
@@ -944,9 +957,8 @@
    "category": "වංශකථා",
    "folder": "vamsa",
    "unit": "section",
-   "pages": 18,
-   "offset": 0,
-   "ocr": 1
+   "pages": 50,
+   "offset": 0
   },
   {
    "id": "jataka-gatapadaya",

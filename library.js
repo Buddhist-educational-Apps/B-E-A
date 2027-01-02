@@ -4,7 +4,7 @@
    GitHub Pages වැනි api නැති තැනක books-data/ ගොනු browser එකටම ගෙන එම වැඩේම කරයි.
    ලිපිනය: library?q=සෙවුම[&b=පොත] · library?b=පොත&p=PDF පිටුව[&q=ඉස්මතු] · library?b=පොත (පොතේ පිටුව) · library?b=පොත&toc=1 · library?q=සෙවුම&g=කාණ්ඩය හෝ ෆෝල්ඩරය · library?f=ෆෝල්ඩරය · library?a=ප්‍රශ්නය[&b= | &g=] (AI එකකින් අසන්න) · library?a#pdf (පිළිතුර PDF කිරීම)
    ============================================================ */
-import * as Core from "./library-core.js?v=6";
+import * as Core from "./library-core.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -69,7 +69,7 @@ function mark(t, r) {
 }
 function textHtml(t, r) {
   const out = []; let rows = [];
-  const fmt = (x) => x.split("**").map((y, i) => (i % 2 ? `<b>${mark(y, r)}</b>` : mark(y, r))).join("");
+  const fmt = (x) => x.split("**").map((y, i) => (i % 2 ? `<b>${mark(y, r)}</b>` : mark(y, r))).join("").replace(/\x03([^\x03]*)\x03/g, '<span class="nm">$1</span>');
   const flush = () => { if (rows.length) out.push(`<div class="lib-tbl" tabindex="0"><table>${rows.join("")}</table></div>`); rows = []; };
   for (const l of t.split("\n")) {
     if (l.startsWith("| ")) { rows.push("<tr>" + l.trim().slice(1, -1).split("|").map((c) => `<td>${fmt(c.trim())}</td>`).join("") + "</tr>"); continue; }
@@ -77,13 +77,13 @@ function textHtml(t, r) {
     if (l === "---") out.push("<hr>");
     else if (l.startsWith("## ")) out.push(`<h2>${fmt(l.slice(3))}</h2>`);
     else if (l[0] === "\x02") out.push(`<p class="ent">${fmt(l.slice(1))}</p>`);
-    else if (l.trim()) out.push(`<p>${fmt(l)}</p>`);
+    else if (l.trim()) out.push(`<p${l[0] === "\t" ? ' class="v"' : ""}>${fmt(l)}</p>`);
   }
   flush(); return out.join("");
 }
 const label = (p, n, l) => (l ? esc(l) + (p ? L(`, පිටුව ${p}`, `, page ${p}`) : "") : p ? L(`පිටුව ${p}`, `Page ${p}`) + ` (PDF ${n})` : L(`PDF පිටුව ${n}`, `PDF page ${n}`));
 const size = (b) => (b.pdf ? L(`පිටු ${num(b.pages)}`, `${num(b.pages)} pages`) : L(`කොටස් ${num(b.pages)}`, `${num(b.pages)} sections`));
-const NOTE_EN = { "සංස්කරණය කර අවසන් නැත": "Editing of this text is not finished" };
+const NOTE_EN = { "පැරණි පිටපත, පාඨාන්තර සටහන් සමඟ. සෙවීමේදී පෙන්වන්නේ සෝදුපත් බැලූ සංස්කරණයයි": "Older copy, with its variant readings. Searches show the proofread edition", "සංස්කරණය කර අවසන් නැත": "Editing of this text is not finished" };
 /* ෆෝල්ඩර: books-data/index.json හි folders. පොත් නැති ෆෝල්ඩර නොපෙන්වයි; පොතක් දැමූ විට ඉබේම පෙනේ. */
 const az = new Intl.Collator("si"), folder = (id) => FOLDERS.find((f) => f.id === id);
 const fname = (f) => L(f.name, f.en || f.name), byName = (k) => (a, b) => az.compare(a[k], b[k]);

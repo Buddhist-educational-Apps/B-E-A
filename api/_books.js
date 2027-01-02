@@ -151,6 +151,8 @@ const FILES = {
   "idx/saddharma-rathnavaliya.bin": new URL("../books-data/idx/saddharma-rathnavaliya.bin", import.meta.url),
   "saddharma-ratnavaliya-1961.json": new URL("../books-data/saddharma-ratnavaliya-1961.json", import.meta.url),
   "idx/saddharma-ratnavaliya-1961.bin": new URL("../books-data/idx/saddharma-ratnavaliya-1961.bin", import.meta.url),
+  "saddharmalankaraya-2.json": new URL("../books-data/saddharmalankaraya-2.json", import.meta.url),
+  "idx/saddharmalankaraya-2.bin": new URL("../books-data/idx/saddharmalankaraya-2.bin", import.meta.url),
   "saddharmalankaraya.json": new URL("../books-data/saddharmalankaraya.json", import.meta.url),
   "idx/saddharmalankaraya.bin": new URL("../books-data/idx/saddharmalankaraya.bin", import.meta.url),
   "saddharma-ratnakaraya.json": new URL("../books-data/saddharma-ratnakaraya.json", import.meta.url),

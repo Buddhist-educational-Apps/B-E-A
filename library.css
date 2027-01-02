@@ -116,6 +116,10 @@ html.light .lib-go { color: #fff; }
 .lib-dict p { display: -webkit-box; margin: 0; overflow: hidden; line-height: 1.75; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: pre-line; overflow-wrap: anywhere; }
 .lib-dict small { color: var(--accent-gold); }
 .lib-read p.ent { padding-left: 1em; text-indent: -1em; }
+.lib-read p.v { margin-bottom: 2px; padding-left: 2.2em; text-indent: -.8em; }
+.lib-read p.v + p:not(.v) { margin-top: 14px; }
+.lib-read .nm { color: #b3261e; }
+[data-theme="dark"] .lib-read .nm { color: #ff9c8f; }
 .lib-ed { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-dim); font-size: .88em; }
 .lib-ed summary { cursor: pointer; }
 .lib-toc li.sub a { padding-left: calc(18px * var(--d, 1)); }
